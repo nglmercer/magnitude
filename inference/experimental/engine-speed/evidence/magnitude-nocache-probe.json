@@ -1,0 +1,44 @@
+{
+  "created_at": "2026-12-09T21:25:00Z",
+  "model": "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+  "device": "cpu",
+  "cache": null,
+  "startup_seconds": 9.38,
+  "worker_readiness_seconds": 4.72,
+  "runs": [
+    {
+      "completion_tokens": 64,
+      "total_seconds": 4.939,
+      "external_after_first_tokens_per_second": 15.23,
+      "native_prompt_tokens_per_second": 89.02712675611588,
+      "native_decode_tokens_per_second": 15.392827388486896
+    },
+    {
+      "completion_tokens": 64,
+      "total_seconds": 4.707,
+      "external_after_first_tokens_per_second": 15.7,
+      "native_prompt_tokens_per_second": 103.05278415130623,
+      "native_decode_tokens_per_second": 15.881256164276493
+    },
+    {
+      "completion_tokens": 64,
+      "total_seconds": 4.431,
+      "external_after_first_tokens_per_second": 16.86,
+      "native_prompt_tokens_per_second": 102.81025697794428,
+      "native_decode_tokens_per_second": 17.058709822996622
+    }
+  ],
+  "mean": {
+    "total_seconds": 4.6921915980007425,
+    "external_after_first_tokens_per_second": 15.927767848669061,
+    "native_prompt_tokens_per_second": 98.29672262845547,
+    "native_decode_tokens_per_second": 16.110931125253337
+  },
+  "comparison_with_tuned_cache": {
+    "tuned_native_decode_tokens_per_second": 23.649760762089432,
+    "decode_improvement_factor": 1.468,
+    "untuned_native_prompt_tokens_per_second": 98.29672262845547,
+    "tuned_native_prompt_tokens_per_second": 99.08247470899863
+  },
+  "cpu_utilization_observed_during_long_generation_percent": 556.65
+}

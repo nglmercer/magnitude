@@ -13,7 +13,7 @@
 
 mod family;
 
-pub use family::LlamaFamily;
+pub use family::{LlamaFamily, Qwen3VlFamily};
 
 use magnitude_artifacts::{
     gguf::{Directory, Value},
@@ -26,13 +26,16 @@ use magnitude_family_contracts::{
     DefinitionError, DenseFfn, EmbeddingScale, EntryForm, ExitForm, ExitNorm, FamilyId,
     FeedForwardUp, HeadNorm, HistoryRows, HistorySource, InputNorm, InputSemantics,
     MediaRowAttention, ProjectedRows, RowProducer, RowRounding, TokenDomain, ModelDefinition, Operator, OutputForm, OutputProjection,
-    QueryKeys, QueryProjection, ResidualForm, RmsNorm, Sublayer,
+    QueryKeys, QueryProjection, ResidualForm, RmsNorm, Rotary, Sublayer,
     ValueNorm, ValueSource, WeightDescriptor, FamilyError,
 };
 use std::{error, fmt};
 
 /// The family identity every definition this crate builds carries.
 pub const FAMILY_ID: &str = "llama";
+
+/// The dense Qwen3-VL decoder architecture used by Qwen3-ASR.
+pub const QWEN3VL_ARCHITECTURE: &str = "qwen3vl";
 
 /// A feature of a `llama` artifact outside the admitted set: an unknown
 /// key, an admitted key given per layer, rope scaling, a tensor no admitted
@@ -234,17 +237,37 @@ pub fn inspect_components(
     projector: Option<&Directory>,
     identity: PackageIdentity,
 ) -> Result<ModelDefinition, Error> {
+    inspect_architecture(directory, projector, identity, FAMILY_ID)
+}
+
+/// Build the numerical definition of the dense `qwen3vl` decoder used by
+/// Qwen3-ASR. The audio projector is admitted but not interpreted yet.
+pub fn inspect_qwen3vl_components(
+    directory: &Directory,
+    projector: Option<&Directory>,
+    identity: PackageIdentity,
+) -> Result<ModelDefinition, Error> {
+    inspect_architecture(directory, projector, identity, QWEN3VL_ARCHITECTURE)
+}
+
+fn inspect_architecture(
+    directory: &Directory,
+    projector: Option<&Directory>,
+    identity: PackageIdentity,
+    architecture_id: &'static str,
+) -> Result<ModelDefinition, Error> {
     match directory
         .value("general.architecture")
         .and_then(Value::string)
     {
-        Some(FAMILY_ID) => {}
+        Some(architecture) if architecture == architecture_id => {}
         architecture => return Err(Error::Architecture(architecture.map(str::to_owned))),
     }
-    if projector.is_some() {
+    let qwen3vl = architecture_id == QWEN3VL_ARCHITECTURE;
+    if projector.is_some() && !qwen3vl {
         return Err(Error::Projector);
     }
-    let m = Metadata::new(directory, FAMILY_ID);
+    let m = Metadata::new(directory, architecture_id);
     m.reject_rope_scaling()?;
     let block_count = m.bounded_block_count("block_count")?;
     let context_limit = m.integer("context_length")?;
@@ -280,8 +303,27 @@ pub fn inspect_components(
     let key_rows = product(&[kv_heads, width])?;
     let rms = |weight: WeightDescriptor| RmsNorm { weight, epsilon };
     // Pair `p` rotates dimensions `(p, p + W/2)` at `base^(-2p/W)`.
-    let rotary = rotary::table(width, width, base)?;
-    // GGUF stores the query and key rows of each head in adjacent pairs.
+    let rotary = if qwen3vl {
+        let sections = <[u64; 4]>::try_from(m.counts("rope.dimension_sections")?).map_err(|_| {
+            Error::Geometry("qwen3vl rotary sections must contain four integers".into())
+        })?;
+        if sections[3] != 0 {
+            return Err(Error::Geometry(
+                "qwen3vl rotary fourth section must be zero".into(),
+            ));
+        }
+        m.ignore("n_deepstack_layers");
+        Rotary::Interleaved {
+            width,
+            base,
+            sections: sections.into(),
+            axis_pattern: vec![0, 1, 2],
+        }
+    } else {
+        rotary::table(width, width, base)?
+    };
+    // GGUF stores llama query and key rows in adjacent pairs; qwen3vl rows
+    // already use the interleaved section layout the kernels consume.
     let half_split = rotary::half_split_rows(width, width);
 
     let mut tensors = Tensors::new(&m)?;
@@ -295,13 +337,35 @@ pub fn inspect_components(
     let blocks = (0..block_count)
         .map(|index| {
             let role = |role: &str| format!("blk.{index}.{role}");
-            let mut rotated = |name: &str, shape: &[u64]| {
-                tensors.bind_transformed(&role(name), shape, vec![half_split.clone()])
+            let (query, key) = if qwen3vl {
+                (
+                    tensors.bind(&role("attn_q.weight"), &[query_rows, hidden])?,
+                    tensors.bind(&role("attn_k.weight"), &[key_rows, hidden])?,
+                )
+            } else {
+                (
+                    tensors.bind_transformed(
+                        &role("attn_q.weight"),
+                        &[query_rows, hidden],
+                        vec![half_split.clone()],
+                    )?,
+                    tensors.bind_transformed(
+                        &role("attn_k.weight"),
+                        &[key_rows, hidden],
+                        vec![half_split.clone()],
+                    )?,
+                )
             };
-            let query = rotated("attn_q.weight", &[query_rows, hidden])?;
-            let key = rotated("attn_k.weight", &[key_rows, hidden])?;
             let mut weight = |name: &str, shape: &[u64]| tensors.bind(&role(name), shape);
             let attention_norm = weight("attn_norm.weight", &[hidden])?;
+            let (query_norm, key_norm) = if qwen3vl {
+                (
+                    HeadNorm::Rms(rms(weight("attn_q_norm.weight", &[width])?)),
+                    HeadNorm::Rms(rms(weight("attn_k_norm.weight", &[width])?)),
+                )
+            } else {
+                (HeadNorm::None, HeadNorm::None)
+            };
             let attention = Attention {
                 heads,
                 kv_heads,
@@ -309,7 +373,7 @@ pub fn inspect_components(
                 query: QueryProjection::Full(query),
                 query_keys: QueryKeys::Direct,
                 gate: AttentionGate::None,
-                query_norm: HeadNorm::None,
+                query_norm,
                 history: vec![HistorySource::visible(HistoryRows::Own(
                     RowProducer::Projected(ProjectedRows {
                         key,
@@ -318,7 +382,7 @@ pub fn inspect_components(
                         ),
                         key_conv: None,
                         value_conv: None,
-                        key_norm: HeadNorm::None,
+                        key_norm,
                         value_norm: ValueNorm::None,
                         domain: TokenDomain::Token,
                         rounding: RowRounding::None,
@@ -368,10 +432,10 @@ pub fn inspect_components(
     tensors.finish()?;
 
     let definition = ModelDefinition {
-        family: FamilyId(FAMILY_ID.into()),
+        family: FamilyId(architecture_id.into()),
         artifact_identity: identity,
         inputs: InputSemantics {
-            coordinate_axes: 1,
+            coordinate_axes: if qwen3vl { 3 } else { 1 },
         },
         decoder: Decoder {
             activation_dtype: ActivationDType::BF16,

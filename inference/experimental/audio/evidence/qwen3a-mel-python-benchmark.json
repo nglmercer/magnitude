@@ -1,0 +1,22 @@
+{
+  "input": "/home/ubuntu/tmpaudio/test5.wav",
+  "sample_rate": 16000,
+  "samples": 80000,
+  "seconds": 5.0,
+  "frames": 500,
+  "mel_shape": [
+    128,
+    500
+  ],
+  "windows": [
+    [
+      128,
+      500
+    ]
+  ],
+  "preprocess_seconds": 0.041797403000146005,
+  "preprocess_rtf": 0.0083594806000292,
+  "min": -0.5237847566604614,
+  "max": 1.4762152433395386,
+  "mean": 0.15361273288726807
+}

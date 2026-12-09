@@ -1,0 +1,41 @@
+{
+  "experiment": "sub-1b gguf asr/tts reference pipeline",
+  "runtime": "llama.cpp reference; Magnitude native audio execution is experimental",
+  "threads": 8,
+  "asr_model": "/home/ubuntu/tmpaudio/models/qwen3-asr/Qwen3-ASR-0.6B-Q8_0.gguf",
+  "tts_model": "/home/ubuntu/tmpaudio/models/tinyvoca/tiny-voca-F32.gguf",
+  "runs": [
+    {
+      "index": 1,
+      "asr": {
+        "kind": "asr",
+        "ok": true,
+        "wall_seconds": 8.636,
+        "maxrss_kib_upper_bound": 8528404,
+        "input_seconds": 5.0,
+        "end_to_end_rtf": 1.727,
+        "encoder_seconds": 0.397,
+        "encoder_rtf": 0.079,
+        "transcript": "The New York Times, from July twenty-first, nineteen sixty-nine. This isn't just news print and ink. This is the moment.",
+        "output": "\nlanguage English<asr_text>The New York Times, from July twenty-first, nineteen sixty-nine. This isn't just news print and ink. This is the moment.\n\n\nwarning: no usable GPU found, --gpu-layers option will be ignored\nwarning: one possible reason is that llama.cpp was compiled without GPU support\nwarning: consult docs/build.md for compilation instructions\n0.00.548.943 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden\n0.06.008.208 I cmn          init: llama threadpool init, n_threads = 8\n0.06.206.129 W init_audio: audio input is in experimental stage and may have reduced quality:\n    https://github.com/ggml-org/llama.cpp/discussions/13759\n0.06.209.498 I mtmd_cli_context: chat template example:\n<|im_start|>system\nYou are a helpful assistant<|im_end|>\n<|im_start|>user\nHello<|im_end|>\n<|im_start|>assistant\nHi there<|im_end|>\n<|im_start|>user\nHow are you?<|im_end|>\n<|im_start|>assistant\n\n0.06.209.508 I main: loading model: /home/ubuntu/tmpaudio/models/qwen3-asr/Qwen3-ASR-0.6B-Q8_0.gguf\n0.06.209.821 W WARN: This is an experimental CLI for testing multimodal capability.\n0.06.209.824 W       For normal use cases, please use the standard llama-cli\n0.06.271.706 I encoding mtmd batch, n_chunks = 1 (done = 1, total = 3)\n0.06.667.804 I mtmd batch encoding done in 397 ms\n"
+      },
+      "tts": {
+        "kind": "tts",
+        "ok": true,
+        "wall_seconds": 0.593,
+        "maxrss_kib_upper_bound": 8528404,
+        "output_seconds": 6.752,
+        "generation_rtf": 0.088,
+        "realtime_factor": 11.386,
+        "output": "/home/ubuntu/tmpaudio/harness/loop-1.wav"
+      },
+      "speech_to_speech": {
+        "ok": true,
+        "wall_seconds": 9.229,
+        "input_seconds": 5.0,
+        "output_seconds": 6.752,
+        "output": "/home/ubuntu/tmpaudio/harness/loop-1.wav"
+      }
+    }
+  ]
+}

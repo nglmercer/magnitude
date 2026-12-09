@@ -1,0 +1,1486 @@
+{
+  "file": "/home/ubuntu/tmpaudio/models/tinyvoca/mmproj-tiny-voca-F32.gguf",
+  "version": 3,
+  "tensor_count": 175,
+  "metadata_count": 22,
+  "metadata": {
+    "general.architecture": "clip",
+    "general.type": "mmproj",
+    "general.name": "tiny-voca",
+    "general.size_label": "3.4M",
+    "general.license": "apache-2.0",
+    "general.dataset.count": 1,
+    "general.dataset.0.name": "Tiny Voca",
+    "general.dataset.0.organization": "N4Ze3M",
+    "general.dataset.0.repo_url": "https://huggingface.co/n4ze3m/tiny-voca",
+    "general.tags": [
+      "text-to-speech",
+      "onnx",
+      "text-to-speech"
+    ],
+    "general.languages": [
+      "en"
+    ],
+    "general.file_type": 0,
+    "general.quantization_version": 2
+  },
+  "audio_tensor_count": 173,
+  "audio_tensors": [
+    {
+      "name": "a.gen.g2p.slot",
+      "dimensions": [
+        64,
+        2
+      ],
+      "encoding": "F32",
+      "offset": 0
+    },
+    {
+      "name": "a.gen.g2p.embed.weight",
+      "dimensions": [
+        64,
+        28
+      ],
+      "encoding": "F32",
+      "offset": 512
+    },
+    {
+      "name": "a.gen.g2p.gru.weight_ih_l0",
+      "dimensions": [
+        64,
+        381
+      ],
+      "encoding": "F32",
+      "offset": 7680
+    },
+    {
+      "name": "a.gen.g2p.gru.weight_hh_l0",
+      "dimensions": [
+        127,
+        381
+      ],
+      "encoding": "F32",
+      "offset": 105216
+    },
+    {
+      "name": "a.gen.g2p.gru.bias_ih_l0",
+      "dimensions": [
+        381
+      ],
+      "encoding": "F32",
+      "offset": 298784
+    },
+    {
+      "name": "a.gen.g2p.gru.bias_hh_l0",
+      "dimensions": [
+        381
+      ],
+      "encoding": "F32",
+      "offset": 300320
+    },
+    {
+      "name": "a.gen.g2p.gru.weight_ih_l0_reverse",
+      "dimensions": [
+        64,
+        381
+      ],
+      "encoding": "F32",
+      "offset": 301856
+    },
+    {
+      "name": "a.gen.g2p.gru.weight_hh_l0_reverse",
+      "dimensions": [
+        127,
+        381
+      ],
+      "encoding": "F32",
+      "offset": 399392
+    },
+    {
+      "name": "a.gen.g2p.gru.bias_ih_l0_reverse",
+      "dimensions": [
+        381
+      ],
+      "encoding": "F32",
+      "offset": 592960
+    },
+    {
+      "name": "a.gen.g2p.gru.bias_hh_l0_reverse",
+      "dimensions": [
+        381
+      ],
+      "encoding": "F32",
+      "offset": 594496
+    },
+    {
+      "name": "a.gen.g2p.gru.weight_ih_l1",
+      "dimensions": [
+        254,
+        381
+      ],
+      "encoding": "F32",
+      "offset": 596032
+    },
+    {
+      "name": "a.gen.g2p.gru.weight_hh_l1",
+      "dimensions": [
+        127,
+        381
+      ],
+      "encoding": "F32",
+      "offset": 983136
+    },
+    {
+      "name": "a.gen.g2p.gru.bias_ih_l1",
+      "dimensions": [
+        381
+      ],
+      "encoding": "F32",
+      "offset": 1176704
+    },
+    {
+      "name": "a.gen.g2p.gru.bias_hh_l1",
+      "dimensions": [
+        381
+      ],
+      "encoding": "F32",
+      "offset": 1178240
+    },
+    {
+      "name": "a.gen.g2p.gru.weight_ih_l1_reverse",
+      "dimensions": [
+        254,
+        381
+      ],
+      "encoding": "F32",
+      "offset": 1179776
+    },
+    {
+      "name": "a.gen.g2p.gru.weight_hh_l1_reverse",
+      "dimensions": [
+        127,
+        381
+      ],
+      "encoding": "F32",
+      "offset": 1566880
+    },
+    {
+      "name": "a.gen.g2p.gru.bias_ih_l1_reverse",
+      "dimensions": [
+        381
+      ],
+      "encoding": "F32",
+      "offset": 1760448
+    },
+    {
+      "name": "a.gen.g2p.gru.bias_hh_l1_reverse",
+      "dimensions": [
+        381
+      ],
+      "encoding": "F32",
+      "offset": 1761984
+    },
+    {
+      "name": "a.gen.g2p.out.weight",
+      "dimensions": [
+        254,
+        70
+      ],
+      "encoding": "F32",
+      "offset": 1763520
+    },
+    {
+      "name": "a.gen.g2p.out.bias",
+      "dimensions": [
+        70
+      ],
+      "encoding": "F32",
+      "offset": 1834656
+    },
+    {
+      "name": "a.gen.token_class",
+      "dimensions": [
+        76
+      ],
+      "encoding": "F32",
+      "offset": 1838016
+    },
+    {
+      "name": "a.gen.tok_embd.weight",
+      "dimensions": [
+        192,
+        76
+      ],
+      "encoding": "F32",
+      "offset": 1838336
+    },
+    {
+      "name": "a.gen.stress_embd.weight",
+      "dimensions": [
+        192,
+        3
+      ],
+      "encoding": "F32",
+      "offset": 1896704
+    },
+    {
+      "name": "a.gen.dur.conv1.weight",
+      "dimensions": [
+        3,
+        192,
+        128
+      ],
+      "encoding": "F32",
+      "offset": 1899008
+    },
+    {
+      "name": "a.gen.dur.conv1.bias",
+      "dimensions": [
+        128
+      ],
+      "encoding": "F32",
+      "offset": 2193920
+    },
+    {
+      "name": "a.gen.dur.conv2.weight",
+      "dimensions": [
+        3,
+        128,
+        128
+      ],
+      "encoding": "F32",
+      "offset": 2194432
+    },
+    {
+      "name": "a.gen.dur.conv2.bias",
+      "dimensions": [
+        128
+      ],
+      "encoding": "F32",
+      "offset": 2391040
+    },
+    {
+      "name": "a.gen.dur.norm1.weight",
+      "dimensions": [
+        128
+      ],
+      "encoding": "F32",
+      "offset": 2391552
+    },
+    {
+      "name": "a.gen.dur.norm1.bias",
+      "dimensions": [
+        128
+      ],
+      "encoding": "F32",
+      "offset": 2392064
+    },
+    {
+      "name": "a.gen.dur.norm2.weight",
+      "dimensions": [
+        128
+      ],
+      "encoding": "F32",
+      "offset": 2392576
+    },
+    {
+      "name": "a.gen.dur.norm2.bias",
+      "dimensions": [
+        128
+      ],
+      "encoding": "F32",
+      "offset": 2393088
+    },
+    {
+      "name": "a.gen.dur.out.weight",
+      "dimensions": [
+        128,
+        2
+      ],
+      "encoding": "F32",
+      "offset": 2393600
+    },
+    {
+      "name": "a.gen.dur.out.bias",
+      "dimensions": [
+        2
+      ],
+      "encoding": "F32",
+      "offset": 2394624
+    },
+    {
+      "name": "a.gen.frame_pos.weight",
+      "dimensions": [
+        3,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 2394656
+    },
+    {
+      "name": "a.gen.frame_pos.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 2396960
+    },
+    {
+      "name": "a.gen.prosody.blk.0.attn_norm.weight",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 2397728
+    },
+    {
+      "name": "a.gen.prosody.blk.0.attn_norm.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 2398496
+    },
+    {
+      "name": "a.gen.prosody.blk.0.attn_q.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 2399264
+    },
+    {
+      "name": "a.gen.prosody.blk.0.attn_k.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 2546720
+    },
+    {
+      "name": "a.gen.prosody.blk.0.attn_v.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 2694176
+    },
+    {
+      "name": "a.gen.prosody.blk.0.attn_q.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 2841632
+    },
+    {
+      "name": "a.gen.prosody.blk.0.attn_k.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 2842400
+    },
+    {
+      "name": "a.gen.prosody.blk.0.attn_v.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 2843168
+    },
+    {
+      "name": "a.gen.prosody.blk.0.attn_output.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 2843936
+    },
+    {
+      "name": "a.gen.prosody.blk.0.attn_output.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 2991392
+    },
+    {
+      "name": "a.gen.prosody.blk.0.ffn_norm.weight",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 2992160
+    },
+    {
+      "name": "a.gen.prosody.blk.0.ffn_norm.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 2992928
+    },
+    {
+      "name": "a.gen.prosody.blk.0.ssm_conv1d.weight",
+      "dimensions": [
+        7,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 2993696
+    },
+    {
+      "name": "a.gen.prosody.blk.0.ssm_conv1d.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 2999072
+    },
+    {
+      "name": "a.gen.prosody.blk.0.ffn_up.weight",
+      "dimensions": [
+        192,
+        640
+      ],
+      "encoding": "F32",
+      "offset": 2999840
+    },
+    {
+      "name": "a.gen.prosody.blk.0.ffn_up.bias",
+      "dimensions": [
+        640
+      ],
+      "encoding": "F32",
+      "offset": 3491360
+    },
+    {
+      "name": "a.gen.prosody.blk.0.ffn_down.weight",
+      "dimensions": [
+        640,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 3493920
+    },
+    {
+      "name": "a.gen.prosody.blk.0.ffn_down.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 3985440
+    },
+    {
+      "name": "a.gen.prosody.blk.1.attn_norm.weight",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 3986208
+    },
+    {
+      "name": "a.gen.prosody.blk.1.attn_norm.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 3986976
+    },
+    {
+      "name": "a.gen.prosody.blk.1.attn_q.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 3987744
+    },
+    {
+      "name": "a.gen.prosody.blk.1.attn_k.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 4135200
+    },
+    {
+      "name": "a.gen.prosody.blk.1.attn_v.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 4282656
+    },
+    {
+      "name": "a.gen.prosody.blk.1.attn_q.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 4430112
+    },
+    {
+      "name": "a.gen.prosody.blk.1.attn_k.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 4430880
+    },
+    {
+      "name": "a.gen.prosody.blk.1.attn_v.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 4431648
+    },
+    {
+      "name": "a.gen.prosody.blk.1.attn_output.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 4432416
+    },
+    {
+      "name": "a.gen.prosody.blk.1.attn_output.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 4579872
+    },
+    {
+      "name": "a.gen.prosody.blk.1.ffn_norm.weight",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 4580640
+    },
+    {
+      "name": "a.gen.prosody.blk.1.ffn_norm.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 4581408
+    },
+    {
+      "name": "a.gen.prosody.blk.1.ssm_conv1d.weight",
+      "dimensions": [
+        7,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 4582176
+    },
+    {
+      "name": "a.gen.prosody.blk.1.ssm_conv1d.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 4587552
+    },
+    {
+      "name": "a.gen.prosody.blk.1.ffn_up.weight",
+      "dimensions": [
+        192,
+        640
+      ],
+      "encoding": "F32",
+      "offset": 4588320
+    },
+    {
+      "name": "a.gen.prosody.blk.1.ffn_up.bias",
+      "dimensions": [
+        640
+      ],
+      "encoding": "F32",
+      "offset": 5079840
+    },
+    {
+      "name": "a.gen.prosody.blk.1.ffn_down.weight",
+      "dimensions": [
+        640,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 5082400
+    },
+    {
+      "name": "a.gen.prosody.blk.1.ffn_down.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 5573920
+    },
+    {
+      "name": "a.gen.prosody.output_norm.weight",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 5574688
+    },
+    {
+      "name": "a.gen.prosody.output_norm.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 5575456
+    },
+    {
+      "name": "a.gen.prosody_head.weight",
+      "dimensions": [
+        192,
+        3
+      ],
+      "encoding": "F32",
+      "offset": 5576224
+    },
+    {
+      "name": "a.gen.prosody_head.bias",
+      "dimensions": [
+        3
+      ],
+      "encoding": "F32",
+      "offset": 5578528
+    },
+    {
+      "name": "a.gen.prosody_proj.weight",
+      "dimensions": [
+        3,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 5578560
+    },
+    {
+      "name": "a.gen.prosody_proj.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 5580864
+    },
+    {
+      "name": "a.gen.acoustic.blk.0.attn_norm.weight",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 5581632
+    },
+    {
+      "name": "a.gen.acoustic.blk.0.attn_norm.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 5582400
+    },
+    {
+      "name": "a.gen.acoustic.blk.0.attn_q.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 5583168
+    },
+    {
+      "name": "a.gen.acoustic.blk.0.attn_k.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 5730624
+    },
+    {
+      "name": "a.gen.acoustic.blk.0.attn_v.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 5878080
+    },
+    {
+      "name": "a.gen.acoustic.blk.0.attn_q.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 6025536
+    },
+    {
+      "name": "a.gen.acoustic.blk.0.attn_k.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 6026304
+    },
+    {
+      "name": "a.gen.acoustic.blk.0.attn_v.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 6027072
+    },
+    {
+      "name": "a.gen.acoustic.blk.0.attn_output.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 6027840
+    },
+    {
+      "name": "a.gen.acoustic.blk.0.attn_output.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 6175296
+    },
+    {
+      "name": "a.gen.acoustic.blk.0.ffn_norm.weight",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 6176064
+    },
+    {
+      "name": "a.gen.acoustic.blk.0.ffn_norm.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 6176832
+    },
+    {
+      "name": "a.gen.acoustic.blk.0.ssm_conv1d.weight",
+      "dimensions": [
+        7,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 6177600
+    },
+    {
+      "name": "a.gen.acoustic.blk.0.ssm_conv1d.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 6182976
+    },
+    {
+      "name": "a.gen.acoustic.blk.0.ffn_up.weight",
+      "dimensions": [
+        192,
+        640
+      ],
+      "encoding": "F32",
+      "offset": 6183744
+    },
+    {
+      "name": "a.gen.acoustic.blk.0.ffn_up.bias",
+      "dimensions": [
+        640
+      ],
+      "encoding": "F32",
+      "offset": 6675264
+    },
+    {
+      "name": "a.gen.acoustic.blk.0.ffn_down.weight",
+      "dimensions": [
+        640,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 6677824
+    },
+    {
+      "name": "a.gen.acoustic.blk.0.ffn_down.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 7169344
+    },
+    {
+      "name": "a.gen.acoustic.blk.1.attn_norm.weight",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 7170112
+    },
+    {
+      "name": "a.gen.acoustic.blk.1.attn_norm.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 7170880
+    },
+    {
+      "name": "a.gen.acoustic.blk.1.attn_q.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 7171648
+    },
+    {
+      "name": "a.gen.acoustic.blk.1.attn_k.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 7319104
+    },
+    {
+      "name": "a.gen.acoustic.blk.1.attn_v.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 7466560
+    },
+    {
+      "name": "a.gen.acoustic.blk.1.attn_q.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 7614016
+    },
+    {
+      "name": "a.gen.acoustic.blk.1.attn_k.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 7614784
+    },
+    {
+      "name": "a.gen.acoustic.blk.1.attn_v.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 7615552
+    },
+    {
+      "name": "a.gen.acoustic.blk.1.attn_output.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 7616320
+    },
+    {
+      "name": "a.gen.acoustic.blk.1.attn_output.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 7763776
+    },
+    {
+      "name": "a.gen.acoustic.blk.1.ffn_norm.weight",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 7764544
+    },
+    {
+      "name": "a.gen.acoustic.blk.1.ffn_norm.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 7765312
+    },
+    {
+      "name": "a.gen.acoustic.blk.1.ssm_conv1d.weight",
+      "dimensions": [
+        7,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 7766080
+    },
+    {
+      "name": "a.gen.acoustic.blk.1.ssm_conv1d.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 7771456
+    },
+    {
+      "name": "a.gen.acoustic.blk.1.ffn_up.weight",
+      "dimensions": [
+        192,
+        640
+      ],
+      "encoding": "F32",
+      "offset": 7772224
+    },
+    {
+      "name": "a.gen.acoustic.blk.1.ffn_up.bias",
+      "dimensions": [
+        640
+      ],
+      "encoding": "F32",
+      "offset": 8263744
+    },
+    {
+      "name": "a.gen.acoustic.blk.1.ffn_down.weight",
+      "dimensions": [
+        640,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 8266304
+    },
+    {
+      "name": "a.gen.acoustic.blk.1.ffn_down.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 8757824
+    },
+    {
+      "name": "a.gen.acoustic.blk.2.attn_norm.weight",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 8758592
+    },
+    {
+      "name": "a.gen.acoustic.blk.2.attn_norm.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 8759360
+    },
+    {
+      "name": "a.gen.acoustic.blk.2.attn_q.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 8760128
+    },
+    {
+      "name": "a.gen.acoustic.blk.2.attn_k.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 8907584
+    },
+    {
+      "name": "a.gen.acoustic.blk.2.attn_v.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 9055040
+    },
+    {
+      "name": "a.gen.acoustic.blk.2.attn_q.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 9202496
+    },
+    {
+      "name": "a.gen.acoustic.blk.2.attn_k.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 9203264
+    },
+    {
+      "name": "a.gen.acoustic.blk.2.attn_v.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 9204032
+    },
+    {
+      "name": "a.gen.acoustic.blk.2.attn_output.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 9204800
+    },
+    {
+      "name": "a.gen.acoustic.blk.2.attn_output.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 9352256
+    },
+    {
+      "name": "a.gen.acoustic.blk.2.ffn_norm.weight",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 9353024
+    },
+    {
+      "name": "a.gen.acoustic.blk.2.ffn_norm.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 9353792
+    },
+    {
+      "name": "a.gen.acoustic.blk.2.ssm_conv1d.weight",
+      "dimensions": [
+        7,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 9354560
+    },
+    {
+      "name": "a.gen.acoustic.blk.2.ssm_conv1d.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 9359936
+    },
+    {
+      "name": "a.gen.acoustic.blk.2.ffn_up.weight",
+      "dimensions": [
+        192,
+        640
+      ],
+      "encoding": "F32",
+      "offset": 9360704
+    },
+    {
+      "name": "a.gen.acoustic.blk.2.ffn_up.bias",
+      "dimensions": [
+        640
+      ],
+      "encoding": "F32",
+      "offset": 9852224
+    },
+    {
+      "name": "a.gen.acoustic.blk.2.ffn_down.weight",
+      "dimensions": [
+        640,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 9854784
+    },
+    {
+      "name": "a.gen.acoustic.blk.2.ffn_down.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 10346304
+    },
+    {
+      "name": "a.gen.acoustic.blk.3.attn_norm.weight",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 10347072
+    },
+    {
+      "name": "a.gen.acoustic.blk.3.attn_norm.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 10347840
+    },
+    {
+      "name": "a.gen.acoustic.blk.3.attn_q.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 10348608
+    },
+    {
+      "name": "a.gen.acoustic.blk.3.attn_k.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 10496064
+    },
+    {
+      "name": "a.gen.acoustic.blk.3.attn_v.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 10643520
+    },
+    {
+      "name": "a.gen.acoustic.blk.3.attn_q.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 10790976
+    },
+    {
+      "name": "a.gen.acoustic.blk.3.attn_k.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 10791744
+    },
+    {
+      "name": "a.gen.acoustic.blk.3.attn_v.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 10792512
+    },
+    {
+      "name": "a.gen.acoustic.blk.3.attn_output.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 10793280
+    },
+    {
+      "name": "a.gen.acoustic.blk.3.attn_output.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 10940736
+    },
+    {
+      "name": "a.gen.acoustic.blk.3.ffn_norm.weight",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 10941504
+    },
+    {
+      "name": "a.gen.acoustic.blk.3.ffn_norm.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 10942272
+    },
+    {
+      "name": "a.gen.acoustic.blk.3.ssm_conv1d.weight",
+      "dimensions": [
+        7,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 10943040
+    },
+    {
+      "name": "a.gen.acoustic.blk.3.ssm_conv1d.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 10948416
+    },
+    {
+      "name": "a.gen.acoustic.blk.3.ffn_up.weight",
+      "dimensions": [
+        192,
+        640
+      ],
+      "encoding": "F32",
+      "offset": 10949184
+    },
+    {
+      "name": "a.gen.acoustic.blk.3.ffn_up.bias",
+      "dimensions": [
+        640
+      ],
+      "encoding": "F32",
+      "offset": 11440704
+    },
+    {
+      "name": "a.gen.acoustic.blk.3.ffn_down.weight",
+      "dimensions": [
+        640,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 11443264
+    },
+    {
+      "name": "a.gen.acoustic.blk.3.ffn_down.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 11934784
+    },
+    {
+      "name": "a.gen.acoustic.blk.4.attn_norm.weight",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 11935552
+    },
+    {
+      "name": "a.gen.acoustic.blk.4.attn_norm.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 11936320
+    },
+    {
+      "name": "a.gen.acoustic.blk.4.attn_q.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 11937088
+    },
+    {
+      "name": "a.gen.acoustic.blk.4.attn_k.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 12084544
+    },
+    {
+      "name": "a.gen.acoustic.blk.4.attn_v.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 12232000
+    },
+    {
+      "name": "a.gen.acoustic.blk.4.attn_q.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 12379456
+    },
+    {
+      "name": "a.gen.acoustic.blk.4.attn_k.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 12380224
+    },
+    {
+      "name": "a.gen.acoustic.blk.4.attn_v.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 12380992
+    },
+    {
+      "name": "a.gen.acoustic.blk.4.attn_output.weight",
+      "dimensions": [
+        192,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 12381760
+    },
+    {
+      "name": "a.gen.acoustic.blk.4.attn_output.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 12529216
+    },
+    {
+      "name": "a.gen.acoustic.blk.4.ffn_norm.weight",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 12529984
+    },
+    {
+      "name": "a.gen.acoustic.blk.4.ffn_norm.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 12530752
+    },
+    {
+      "name": "a.gen.acoustic.blk.4.ssm_conv1d.weight",
+      "dimensions": [
+        7,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 12531520
+    },
+    {
+      "name": "a.gen.acoustic.blk.4.ssm_conv1d.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 12536896
+    },
+    {
+      "name": "a.gen.acoustic.blk.4.ffn_up.weight",
+      "dimensions": [
+        192,
+        640
+      ],
+      "encoding": "F32",
+      "offset": 12537664
+    },
+    {
+      "name": "a.gen.acoustic.blk.4.ffn_up.bias",
+      "dimensions": [
+        640
+      ],
+      "encoding": "F32",
+      "offset": 13029184
+    },
+    {
+      "name": "a.gen.acoustic.blk.4.ffn_down.weight",
+      "dimensions": [
+        640,
+        192
+      ],
+      "encoding": "F32",
+      "offset": 13031744
+    },
+    {
+      "name": "a.gen.acoustic.blk.4.ffn_down.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 13523264
+    },
+    {
+      "name": "a.gen.acoustic.output_norm.weight",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 13524032
+    },
+    {
+      "name": "a.gen.acoustic.output_norm.bias",
+      "dimensions": [
+        192
+      ],
+      "encoding": "F32",
+      "offset": 13524800
+    },
+    {
+      "name": "a.gen.voc.harmonic.weight",
+      "dimensions": [
+        192,
+        98
+      ],
+      "encoding": "F32",
+      "offset": 13525568
+    },
+    {
+      "name": "a.gen.voc.harmonic.bias",
+      "dimensions": [
+        98
+      ],
+      "encoding": "F32",
+      "offset": 13600832
+    },
+    {
+      "name": "a.gen.voc.noise.weight",
+      "dimensions": [
+        192,
+        36
+      ],
+      "encoding": "F32",
+      "offset": 13601248
+    },
+    {
+      "name": "a.gen.voc.noise.bias",
+      "dimensions": [
+        36
+      ],
+      "encoding": "F32",
+      "offset": 13628896
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "experiment": "chunked fallback for non-streaming qwen3a ASR",
+  "runtime": "llama.cpp server reference; chunking is not incremental streaming ASR",
+  "startup_seconds": 2.853,
+  "chunk_seconds": 1.0,
+  "chunks": [
+    {
+      "index": 1,
+      "chunk": "/home/ubuntu/tmpaudio/chunkbench/chunks/chunk-000.wav",
+      "input_seconds": 1.024,
+      "wall_seconds": 0.728,
+      "rtf": 0.71,
+      "transcript": "The New York Times from July.",
+      "usage": {
+        "type": "tokens",
+        "input_tokens": 24,
+        "output_tokens": 11,
+        "total_tokens": 35,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "index": 2,
+      "chunk": "/home/ubuntu/tmpaudio/chunkbench/chunks/chunk-001.wav",
+      "input_seconds": 1.024,
+      "wall_seconds": 0.591,
+      "rtf": 0.578,
+      "transcript": "July twenty-first, nineteen.",
+      "usage": {
+        "type": "tokens",
+        "input_tokens": 24,
+        "output_tokens": 10,
+        "total_tokens": 34,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "index": 3,
+      "chunk": "/home/ubuntu/tmpaudio/chunkbench/chunks/chunk-002.wav",
+      "input_seconds": 1.024,
+      "wall_seconds": 0.627,
+      "rtf": 0.612,
+      "transcript": "One thousand nine hundred and sixty-nine.",
+      "usage": {
+        "type": "tokens",
+        "input_tokens": 24,
+        "output_tokens": 12,
+        "total_tokens": 36,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "index": 4,
+      "chunk": "/home/ubuntu/tmpaudio/chunkbench/chunks/chunk-003.wav",
+      "input_seconds": 1.024,
+      "wall_seconds": 0.722,
+      "rtf": 0.705,
+      "transcript": "This isn't just newsprint in ink.",
+      "usage": {
+        "type": "tokens",
+        "input_tokens": 24,
+        "output_tokens": 13,
+        "total_tokens": 37,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    {
+      "index": 5,
+      "chunk": "/home/ubuntu/tmpaudio/chunkbench/chunks/chunk-004.wav",
+      "input_seconds": 0.904,
+      "wall_seconds": 0.604,
+      "rtf": 0.668,
+      "transcript": "This is the moment.",
+      "usage": {
+        "type": "tokens",
+        "input_tokens": 22,
+        "output_tokens": 9,
+        "total_tokens": 31,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    }
+  ],
+  "combined_transcript": "The New York Times from July. July twenty-first, nineteen. One thousand nine hundred and sixty-nine. This isn't just newsprint in ink. This is the moment.",
+  "total_seconds": 3.273,
+  "input_seconds": 5.0,
+  "input_rtf": 0.655
+}

@@ -1,0 +1,18 @@
+warning: no usable GPU found, --gpu-layers option will be ignored
+warning: one possible reason is that llama.cpp was compiled without GPU support
+warning: consult docs/build.md for compilation instructions
+0.00.559.886 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.613.418 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.00.680.793 W embeddings enabled: setting n_batch = n_ubatch = 512
+0.03.547.789 I cmn          init: llama threadpool init, n_threads = 8
+0.03.547.968 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+0.06.648.592 W init_audio: audio input is in experimental stage and may have reduced quality:
+    https://github.com/ggml-org/llama.cpp/discussions/13759
+0.07.431.064 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+0.11.629.733 I generated 1 frames, 3884 bytes of WAV audio (24000 Hz)
+0.11.629.745 I timings: prompt eval 0.13s + generation 0.30s + vocoder 3.77s = total 4.20s
+0.11.629.747 I          output audio = 0.08s (audio time = 0.02x process time)
+0.11.629.901 I wrote tts-one-clean.wav
+
+TIME wall=12.08 cpu=39.24 maxrss=6669736
+code=0

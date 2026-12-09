@@ -1,0 +1,15 @@
+warning: no usable GPU found, --gpu-layers option will be ignored
+warning: one possible reason is that llama.cpp was compiled without GPU support
+warning: consult docs/build.md for compilation instructions
+0.00.020.490 W load: special_eos_id is not in special_eog_ids - the tokenizer config may be incorrect
+0.00.033.443 W embeddings enabled: setting n_batch = n_ubatch = 512
+0.00.112.809 I cmn          init: llama threadpool init, n_threads = 8
+0.00.248.023 W init_audio: audio input is in experimental stage and may have reduced quality:
+    https://github.com/ggml-org/llama.cpp/discussions/13759
+0.00.760.232 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+0.01.128.680 I generated 13 frames, 49964 bytes of WAV audio (24000 Hz)
+0.01.128.698 I timings: prompt eval 0.06s + generation 0.31s + vocoder 0.00s = total 0.37s
+0.01.128.699 I          output audio = 1.04s (audio time = 2.82x process time)
+0.01.128.874 I wrote pocket-test.wav
+
+TIME wall=1.17 cpu=5.53 maxrss=514560

@@ -1,0 +1,13 @@
+warning: no usable GPU found, --gpu-layers option will be ignored
+warning: one possible reason is that llama.cpp was compiled without GPU support
+warning: consult docs/build.md for compilation instructions
+0.00.059.884 W embeddings enabled: setting n_batch = n_ubatch = 512
+0.00.080.425 I cmn          init: llama threadpool init, n_threads = 8
+0.00.080.575 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+0.00.171.029 W init: embeddings required but some input tokens were not marked as outputs -> overriding
+0.01.026.535 I generated 96 frames, 389164 bytes of WAV audio (32000 Hz)
+0.01.026.548 I timings: prompt eval 0.12s + generation 0.55s + vocoder 0.19s = total 0.86s
+0.01.026.549 I          output audio = 6.08s (audio time = 7.11x process time)
+0.01.026.976 I wrote soprano-long.wav
+
+TIME wall=1.04 cpu=5.80 maxrss=205852

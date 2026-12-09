@@ -1,0 +1,695 @@
+{
+  "file": "/home/ubuntu/tmpaudio/models/soprano/mmproj-Soprano-1.1-80M-F16.gguf",
+  "version": 3,
+  "tensor_count": 80,
+  "metadata_count": 16,
+  "metadata": {
+    "general.architecture": "clip",
+    "general.type": "mmproj",
+    "general.name": "Soprano-1.1-80M",
+    "general.size_label": "30M",
+    "general.license": "apache-2.0",
+    "general.tags": [
+      "text-to-speech"
+    ],
+    "general.file_type": 1,
+    "general.quantization_version": 2
+  },
+  "audio_tensor_count": 80,
+  "audio_tensors": [
+    {
+      "name": "a.gen.wav.input.weight",
+      "dimensions": [
+        512,
+        768
+      ],
+      "encoding": "F16",
+      "offset": 0
+    },
+    {
+      "name": "a.gen.wav.input.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 786432
+    },
+    {
+      "name": "a.gen.wav.norm.weight",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 789504
+    },
+    {
+      "name": "a.gen.wav.norm.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 792576
+    },
+    {
+      "name": "a.gen.wav.up.blk.0.gamma",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 795648
+    },
+    {
+      "name": "a.gen.wav.up.blk.0.dwconv.weight",
+      "dimensions": [
+        3,
+        1,
+        768
+      ],
+      "encoding": "F16",
+      "offset": 798720
+    },
+    {
+      "name": "a.gen.wav.up.blk.0.dwconv.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 803328
+    },
+    {
+      "name": "a.gen.wav.up.blk.0.norm.weight",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 806400
+    },
+    {
+      "name": "a.gen.wav.up.blk.0.norm.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 809472
+    },
+    {
+      "name": "a.gen.wav.up.blk.0.pw1.weight",
+      "dimensions": [
+        768,
+        2304
+      ],
+      "encoding": "F16",
+      "offset": 812544
+    },
+    {
+      "name": "a.gen.wav.up.blk.0.pw1.bias",
+      "dimensions": [
+        2304
+      ],
+      "encoding": "F32",
+      "offset": 4351488
+    },
+    {
+      "name": "a.gen.wav.up.blk.0.pw2.weight",
+      "dimensions": [
+        2304,
+        768
+      ],
+      "encoding": "F16",
+      "offset": 4360704
+    },
+    {
+      "name": "a.gen.wav.up.blk.0.pw2.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 7899648
+    },
+    {
+      "name": "a.gen.wav.up.blk.1.gamma",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 7902720
+    },
+    {
+      "name": "a.gen.wav.up.blk.1.dwconv.weight",
+      "dimensions": [
+        3,
+        1,
+        768
+      ],
+      "encoding": "F16",
+      "offset": 7905792
+    },
+    {
+      "name": "a.gen.wav.up.blk.1.dwconv.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 7910400
+    },
+    {
+      "name": "a.gen.wav.up.blk.1.norm.weight",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 7913472
+    },
+    {
+      "name": "a.gen.wav.up.blk.1.norm.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 7916544
+    },
+    {
+      "name": "a.gen.wav.up.blk.1.pw1.weight",
+      "dimensions": [
+        768,
+        2304
+      ],
+      "encoding": "F16",
+      "offset": 7919616
+    },
+    {
+      "name": "a.gen.wav.up.blk.1.pw1.bias",
+      "dimensions": [
+        2304
+      ],
+      "encoding": "F32",
+      "offset": 11458560
+    },
+    {
+      "name": "a.gen.wav.up.blk.1.pw2.weight",
+      "dimensions": [
+        2304,
+        768
+      ],
+      "encoding": "F16",
+      "offset": 11467776
+    },
+    {
+      "name": "a.gen.wav.up.blk.1.pw2.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 15006720
+    },
+    {
+      "name": "a.gen.wav.up.blk.2.gamma",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 15009792
+    },
+    {
+      "name": "a.gen.wav.up.blk.2.dwconv.weight",
+      "dimensions": [
+        3,
+        1,
+        768
+      ],
+      "encoding": "F16",
+      "offset": 15012864
+    },
+    {
+      "name": "a.gen.wav.up.blk.2.dwconv.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 15017472
+    },
+    {
+      "name": "a.gen.wav.up.blk.2.norm.weight",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 15020544
+    },
+    {
+      "name": "a.gen.wav.up.blk.2.norm.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 15023616
+    },
+    {
+      "name": "a.gen.wav.up.blk.2.pw1.weight",
+      "dimensions": [
+        768,
+        2304
+      ],
+      "encoding": "F16",
+      "offset": 15026688
+    },
+    {
+      "name": "a.gen.wav.up.blk.2.pw1.bias",
+      "dimensions": [
+        2304
+      ],
+      "encoding": "F32",
+      "offset": 18565632
+    },
+    {
+      "name": "a.gen.wav.up.blk.2.pw2.weight",
+      "dimensions": [
+        2304,
+        768
+      ],
+      "encoding": "F16",
+      "offset": 18574848
+    },
+    {
+      "name": "a.gen.wav.up.blk.2.pw2.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 22113792
+    },
+    {
+      "name": "a.gen.wav.up.blk.3.gamma",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 22116864
+    },
+    {
+      "name": "a.gen.wav.up.blk.3.dwconv.weight",
+      "dimensions": [
+        3,
+        1,
+        768
+      ],
+      "encoding": "F16",
+      "offset": 22119936
+    },
+    {
+      "name": "a.gen.wav.up.blk.3.dwconv.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 22124544
+    },
+    {
+      "name": "a.gen.wav.up.blk.3.norm.weight",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 22127616
+    },
+    {
+      "name": "a.gen.wav.up.blk.3.norm.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 22130688
+    },
+    {
+      "name": "a.gen.wav.up.blk.3.pw1.weight",
+      "dimensions": [
+        768,
+        2304
+      ],
+      "encoding": "F16",
+      "offset": 22133760
+    },
+    {
+      "name": "a.gen.wav.up.blk.3.pw1.bias",
+      "dimensions": [
+        2304
+      ],
+      "encoding": "F32",
+      "offset": 25672704
+    },
+    {
+      "name": "a.gen.wav.up.blk.3.pw2.weight",
+      "dimensions": [
+        2304,
+        768
+      ],
+      "encoding": "F16",
+      "offset": 25681920
+    },
+    {
+      "name": "a.gen.wav.up.blk.3.pw2.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 29220864
+    },
+    {
+      "name": "a.gen.wav.up.blk.4.gamma",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 29223936
+    },
+    {
+      "name": "a.gen.wav.up.blk.4.dwconv.weight",
+      "dimensions": [
+        3,
+        1,
+        768
+      ],
+      "encoding": "F16",
+      "offset": 29227008
+    },
+    {
+      "name": "a.gen.wav.up.blk.4.dwconv.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 29231616
+    },
+    {
+      "name": "a.gen.wav.up.blk.4.norm.weight",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 29234688
+    },
+    {
+      "name": "a.gen.wav.up.blk.4.norm.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 29237760
+    },
+    {
+      "name": "a.gen.wav.up.blk.4.pw1.weight",
+      "dimensions": [
+        768,
+        2304
+      ],
+      "encoding": "F16",
+      "offset": 29240832
+    },
+    {
+      "name": "a.gen.wav.up.blk.4.pw1.bias",
+      "dimensions": [
+        2304
+      ],
+      "encoding": "F32",
+      "offset": 32779776
+    },
+    {
+      "name": "a.gen.wav.up.blk.4.pw2.weight",
+      "dimensions": [
+        2304,
+        768
+      ],
+      "encoding": "F16",
+      "offset": 32788992
+    },
+    {
+      "name": "a.gen.wav.up.blk.4.pw2.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 36327936
+    },
+    {
+      "name": "a.gen.wav.up.blk.5.gamma",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 36331008
+    },
+    {
+      "name": "a.gen.wav.up.blk.5.dwconv.weight",
+      "dimensions": [
+        3,
+        1,
+        768
+      ],
+      "encoding": "F16",
+      "offset": 36334080
+    },
+    {
+      "name": "a.gen.wav.up.blk.5.dwconv.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 36338688
+    },
+    {
+      "name": "a.gen.wav.up.blk.5.norm.weight",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 36341760
+    },
+    {
+      "name": "a.gen.wav.up.blk.5.norm.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 36344832
+    },
+    {
+      "name": "a.gen.wav.up.blk.5.pw1.weight",
+      "dimensions": [
+        768,
+        2304
+      ],
+      "encoding": "F16",
+      "offset": 36347904
+    },
+    {
+      "name": "a.gen.wav.up.blk.5.pw1.bias",
+      "dimensions": [
+        2304
+      ],
+      "encoding": "F32",
+      "offset": 39886848
+    },
+    {
+      "name": "a.gen.wav.up.blk.5.pw2.weight",
+      "dimensions": [
+        2304,
+        768
+      ],
+      "encoding": "F16",
+      "offset": 39896064
+    },
+    {
+      "name": "a.gen.wav.up.blk.5.pw2.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 43435008
+    },
+    {
+      "name": "a.gen.wav.up.blk.6.gamma",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 43438080
+    },
+    {
+      "name": "a.gen.wav.up.blk.6.dwconv.weight",
+      "dimensions": [
+        3,
+        1,
+        768
+      ],
+      "encoding": "F16",
+      "offset": 43441152
+    },
+    {
+      "name": "a.gen.wav.up.blk.6.dwconv.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 43445760
+    },
+    {
+      "name": "a.gen.wav.up.blk.6.norm.weight",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 43448832
+    },
+    {
+      "name": "a.gen.wav.up.blk.6.norm.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 43451904
+    },
+    {
+      "name": "a.gen.wav.up.blk.6.pw1.weight",
+      "dimensions": [
+        768,
+        2304
+      ],
+      "encoding": "F16",
+      "offset": 43454976
+    },
+    {
+      "name": "a.gen.wav.up.blk.6.pw1.bias",
+      "dimensions": [
+        2304
+      ],
+      "encoding": "F32",
+      "offset": 46993920
+    },
+    {
+      "name": "a.gen.wav.up.blk.6.pw2.weight",
+      "dimensions": [
+        2304,
+        768
+      ],
+      "encoding": "F16",
+      "offset": 47003136
+    },
+    {
+      "name": "a.gen.wav.up.blk.6.pw2.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 50542080
+    },
+    {
+      "name": "a.gen.wav.up.blk.7.gamma",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 50545152
+    },
+    {
+      "name": "a.gen.wav.up.blk.7.dwconv.weight",
+      "dimensions": [
+        3,
+        1,
+        768
+      ],
+      "encoding": "F16",
+      "offset": 50548224
+    },
+    {
+      "name": "a.gen.wav.up.blk.7.dwconv.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 50552832
+    },
+    {
+      "name": "a.gen.wav.up.blk.7.norm.weight",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 50555904
+    },
+    {
+      "name": "a.gen.wav.up.blk.7.norm.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 50558976
+    },
+    {
+      "name": "a.gen.wav.up.blk.7.pw1.weight",
+      "dimensions": [
+        768,
+        2304
+      ],
+      "encoding": "F16",
+      "offset": 50562048
+    },
+    {
+      "name": "a.gen.wav.up.blk.7.pw1.bias",
+      "dimensions": [
+        2304
+      ],
+      "encoding": "F32",
+      "offset": 54100992
+    },
+    {
+      "name": "a.gen.wav.up.blk.7.pw2.weight",
+      "dimensions": [
+        2304,
+        768
+      ],
+      "encoding": "F16",
+      "offset": 54110208
+    },
+    {
+      "name": "a.gen.wav.up.blk.7.pw2.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 57649152
+    },
+    {
+      "name": "a.gen.wav.output_norm.weight",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 57652224
+    },
+    {
+      "name": "a.gen.wav.output_norm.bias",
+      "dimensions": [
+        768
+      ],
+      "encoding": "F32",
+      "offset": 57655296
+    },
+    {
+      "name": "a.gen.wav.output.weight",
+      "dimensions": [
+        768,
+        2050
+      ],
+      "encoding": "F16",
+      "offset": 57658368
+    },
+    {
+      "name": "a.gen.wav.output.bias",
+      "dimensions": [
+        2050
+      ],
+      "encoding": "F32",
+      "offset": 60807168
+    }
+  ]
+}

@@ -6,23 +6,58 @@ kernels.
 
 ## CPU, CUDA y Vulkan
 
-Todas las mediciones anteriores se hicieron **solo en CPU**.
+Las mediciones anteriores a esta sección se hicieron **solo en CPU**. Después se
+instaló el driver NVIDIA de esta sesión y quedó activo:
 
-La máquina tiene una NVIDIA T4, pero el driver NVIDIA no está instalado:
-`nvidia-smi` no existe y no hay dispositivos `/dev/nvidia*`. Por tanto CUDA no
-se puede medir en esta sesión todavía. Vulkan sí existe en el sistema, pero el
-único dispositivo visible es `llvmpipe`, una implementación Vulkan sobre CPU;
-no es aceleración GPU real. El ICD virtio/Vulkan falla al crear instancia.
+- GPU: NVIDIA Tesla T4, 15 GiB;
+- driver: 580.196.07, persistence mode activado;
+- CUDA user-space: `cuInit=0` y un dispositivo visible;
+- Vulkan real: `Tesla T4`, API 1.4.312, además de `llvmpipe` CPU.
 
-Magnitude sí está diseñado para seleccionar backends con:
+Resultado importante: CUDA funciona a nivel driver, pero **el backend CUDA actual
+de Magnitude no acepta la T4** porque es compute capability 7.5 y el emisor exige
+mínimo sm_80. Vulkan sí abre la T4 y ejecuta el modelo.
+
+Magnitude selecciona backends con:
 
 ```text
 --device auto|metal|cuda|vulkan|cpu|SELECTOR
 ```
 
-y en Linux el árbol compila/descubre backends CUDA y Vulkan. El bloqueo actual
-no es la interfaz del engine: es el driver NVIDIA ausente y la falta de
-validación/medición real de esos backends para este modelo.
+## Tercera ronda: Vulkan real en la T4
+
+Evidencia nueva: `evidence/vulkan-t4-evidence.json`.
+
+| Medición Llama 3.2 1B Q4_K_M | CPU Magnitude | Vulkan T4 Magnitude |
+|---|---:|---:|
+| Primera preparación fría | ~309 s | 520.71 s |
+| Arranque con cache caliente | 11.40 s | 27.97 s |
+| Decode nativo | 23.65 tok/s | ~149-170 tok/s |
+| Prefill corto (~44 tokens) | ~99-181 tok/s según medición | ~131-181 tok/s |
+| Prefill largo único | 155-196 tok/s | ~1226-1405 tok/s |
+| TTFT streaming caliente | ~0.7 s | ~0.059-0.063 s |
+| Memoria del dispositivo | RAM host | ~1.0 GiB VRAM |
+
+Prefill Vulkan medido con prompts únicos después de calentar clases de shape:
+
+| Tokens reales del prompt | Vulkan T4 |
+|---:|---:|
+| 221 | 1225.7 tok/s |
+| 495 | 1399.0-1405.5 tok/s |
+| 1612 | 1342.7-1353.0 tok/s |
+
+Lectura:
+
+- Vulkan cambia la conclusión de usabilidad: decode es **~6-7x** el backend CPU y
+  prefill largo es **~6-9x** el backend CPU.
+- La respuesta simple de control (“why the sky is blue”) fue semánticamente
+  correcta, así que no es solo ejecución vacía.
+- El costo frío es peor que CPU y el arranque caliente también es más lento; el
+  problema de preparación/startup se vuelve aún más importante.
+- CUDA no es la ruta disponible en esta T4 sin cambiar el backend/emitter: el
+  límite sm_80 lo rechaza antes de compilar nada.
+- Vulkan deja de ser “segunda opción teórica” y pasa a ser la ruta GPU práctica
+  en esta máquina.
 
 ## Nueva evidencia: tuning sí importa para decode, no para prefill
 
@@ -159,16 +194,17 @@ correctitud necesaria para usabilidad real; no se espera que cambie velocidad.
 
 ### P3 — GPU real
 
-9. **Validar CUDA en la T4 antes de más CPU microoptimización.**
-   - CUDA debería beneficiar sobre todo prefill/prompt ingestion por paralelismo
-     masivo; decode de modelos 1B puede seguir limitado por memoria/lanzamiento.
-   - Instalar driver solo con aprobación del usuario.
+9. **Usar Vulkan T4 como baseline GPU inmediato.**
+   - Ya corre Llama 3.2 con ~149-170 tok/s decode y ~1.2-1.4k tok/s en prefill
+     largo.
+   - La siguiente comparación relevante no es CPU vs CUDA idealizada: es
+     Magnitude Vulkan vs llama.cpp Vulkan/CUDA y contra el costo de preparación.
 
-10. **Vulkan como portabilidad, no como primera opción NVIDIA.**
-    - En NVIDIA, CUDA es la ruta prioritaria.
-    - Vulkan es útil para AMD/Intel/integradas o donde CUDA no exista.
-    - `llvmpipe` no cuenta como GPU real y probablemente no superará al backend
-      CPU nativo.
+10. **Decidir si vale la pena soportar CUDA sm_75.**
+    - La T4 es Turing/sm_75; el backend actual exige sm_80.
+    - Opciones: bajar el emission floor si los kernels no requieren sm_80, o
+      aceptar Vulkan como backend NVIDIA-Turing y reservar CUDA para Ampere+.
+    - No conviene invertir en CUDA sm_75 sin antes comparar el Vulkan ya medido.
 
 ## Meta mínima para considerar Magnitude usable en CPU
 
@@ -183,4 +219,6 @@ Para el caso interactivo medido (~71 tokens de prompt, 64 tokens de salida):
 - RAM pico: <= 1.4 GiB para Llama 3.2 1B Q4_K_M.
 
 Con esos números Magnitude quedaría al menos en el rango práctico de llama.cpp
-para CPU y tendría una base clara para evaluar CUDA/Vulkan.
+para CPU. La medición Vulkan T4 ya supera con creces decode/TTFT/prefill, pero
+todavía no resuelve el problema de preparación: 520 s frío y 28 s caliente son
+el nuevo cuello de usabilidad.

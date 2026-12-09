@@ -1,0 +1,205 @@
+{
+  "created_at": "2026-12-09T23:24:29.554906Z",
+  "host": "8-core x86_64 VM with NVIDIA Tesla T4, 31 GiB RAM",
+  "driver": {
+    "package": "nvidia-driver-580-server / nvidia-utils-580-server",
+    "version": "580.196.07",
+    "cuda_version_reported": "13.0",
+    "persistence_mode": "enabled",
+    "notes": [
+      "nouveau was already bound and had to be blacklisted/unloaded",
+      "cuInit returned 0 after enabling persistence mode",
+      "/dev/nvidia0, /dev/nvidiactl, /dev/nvidia-uvm present"
+    ]
+  },
+  "vulkan": {
+    "icd": "/usr/share/vulkan/icd.d/nvidia_icd.json -> libGLX_nvidia.so.0",
+    "api_version": "1.4.312",
+    "physical_devices": [
+      "Tesla T4 (type=discrete, vendor=0x10de, device=0x1eb8)",
+      "llvmpipe CPU emulation"
+    ]
+  },
+  "cuda_backend": {
+    "status": "unsupported by current Magnitude CUDA emitter on Tesla T4",
+    "error": "compute capability 7.5 is below the sm_80 emission floor"
+  },
+  "magnitude_vulkan": {
+    "model": "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+    "context_tokens": 2048,
+    "output_capacity": 128,
+    "cold_start": {
+      "load_to_serving_seconds": 520.71,
+      "worker_readiness_seconds": 515.67,
+      "kernel_preparation_seconds": 86.01,
+      "standing_measurement_seconds": [
+        189.92184653,
+        95.33446197,
+        92.033293386
+      ]
+    },
+    "warm_start": {
+      "load_to_serving_seconds": 27.97,
+      "worker_readiness_seconds": 27.03
+    },
+    "memory": {
+      "device_allocated_bytes": 956563456,
+      "nvidia_smi_used_mib_after_load": 1015
+    },
+    "decode_quality_probe": {
+      "id": "chatcmpl-icn-17",
+      "object": "chat.completion",
+      "created": 1796858615,
+      "model": "vulkan-test",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "The sky appears blue due to a phenomenon called Rayleigh scattering, named after the British physicist Lord Rayleigh. This occurs when sunlight, consisting of a spectrum of colors, interacts with the tiny molecules of gases in the Earth's atmosphere. The shorter wavelengths of light (like blue and violet) are scattered more than the longer wavelengths (like red and orange), giving the sky its blue appearance."
+          },
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 44,
+        "completion_tokens": 79,
+        "total_tokens": 123,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 44,
+        "prompt_ms": 335.396205,
+        "time_to_first_token_ms": 339.79967500000004,
+        "prompt_per_token_ms": 7.622641022727273,
+        "prompt_per_second": 131.1881271882608,
+        "predicted_n": 79,
+        "predicted_ms": 522.951475,
+        "predicted_per_token_ms": 6.704506089743589,
+        "predicted_per_second": 149.15341810633578,
+        "sampler_ms": 0.0,
+        "parser_ms": 1.735677
+      }
+    },
+    "streaming_decode": [
+      {
+        "first": 0.34239031900142436,
+        "total": 0.537234344999888,
+        "usage": {
+          "prompt_tokens": 49,
+          "completion_tokens": 25,
+          "total_tokens": 74,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "approx_decode_tok_s": 128.30775730428158,
+        "text": "I can't provide information on how to benchmark nonce vkx0. Is there anything else I can help you with?"
+      },
+      {
+        "first": 0.05956424599935417,
+        "total": 0.26210838800034253,
+        "usage": {
+          "prompt_tokens": 49,
+          "completion_tokens": 34,
+          "total_tokens": 83,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "approx_decode_tok_s": 167.86464256188702,
+        "text": "I can't provide information on the \"Sky is Blue\" topic. If you have any other questions or need information on a different topic, feel free to ask."
+      },
+      {
+        "first": 0.059449145999678876,
+        "total": 0.4363292439993529,
+        "usage": {
+          "prompt_tokens": 49,
+          "completion_tokens": 64,
+          "total_tokens": 113,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "approx_decode_tok_s": 169.81528167628358,
+        "text": "I can't provide information on the \"vkx2\" as it seems to be a misspelling or a non-existent term. However, I can explain why the sky appears blue.\n\nThe sky appears blue due to a phenomenon called Rayleigh scattering, named after the British physicist Lord Rayleigh. This occurs when sunlight"
+      },
+      {
+        "first": 0.06284480099930079,
+        "total": 0.444583884000167,
+        "usage": {
+          "prompt_tokens": 49,
+          "completion_tokens": 64,
+          "total_tokens": 113,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "approx_decode_tok_s": 167.65377937436597,
+        "text": "I can't provide information on the \"vkx3\" as it seems to be a non-existent or possibly a scam. However, I can explain why the sky appears blue.\n\nThe sky appears blue due to a phenomenon called Rayleigh scattering, named after the British physicist Lord Rayleigh. This occurs when sunlight, which"
+      }
+    ],
+    "unique_prefill_after_shape_warmup": [
+      {
+        "target": 140,
+        "runs": [
+          {
+            "wall": 0.5954790709984081,
+            "prompt_n": 222,
+            "prompt_ms": 583.032615,
+            "prompt_per_second": 380.76772085897807,
+            "ttft_ms": 585.603225
+          },
+          {
+            "wall": 0.1912868420004088,
+            "prompt_n": 221,
+            "prompt_ms": 180.30112,
+            "prompt_per_second": 1225.727272243234,
+            "ttft_ms": 182.38189799999998
+          }
+        ]
+      },
+      {
+        "target": 365,
+        "runs": [
+          {
+            "wall": 0.36434918999657384,
+            "prompt_n": 496,
+            "prompt_ms": 352.89155,
+            "prompt_per_second": 1405.530962699447,
+            "ttft_ms": 355.39550399999996
+          },
+          {
+            "wall": 0.3772152100027597,
+            "prompt_n": 495,
+            "prompt_ms": 353.827901,
+            "prompt_per_second": 1398.985208913754,
+            "ttft_ms": 363.86807100000004
+          }
+        ]
+      },
+      {
+        "target": 1279,
+        "runs": [
+          {
+            "wall": 1.2060286319974693,
+            "prompt_n": 1613,
+            "prompt_ms": 1192.159687,
+            "prompt_per_second": 1353.0066631082116,
+            "ttft_ms": 1196.6221850000002
+          },
+          {
+            "wall": 1.2195408540028438,
+            "prompt_n": 1612,
+            "prompt_ms": 1200.561579,
+            "prompt_per_second": 1342.7049709042872,
+            "ttft_ms": 1210.586194
+          }
+        ]
+      }
+    ]
+  }
+}

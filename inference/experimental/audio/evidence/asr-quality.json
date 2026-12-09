@@ -1,0 +1,67 @@
+{
+  "startup": 2.0414469110000937,
+  "items": {
+    "lfm3_audio": {
+      "seconds": 2.060046449999845,
+      "transcript": "On July twenty-first, nineteen sixty-nine, Neil Armstrong and Buzz Aldrin made the first human steps on the moon.",
+      "usage": {
+        "type": "tokens",
+        "input_tokens": 103,
+        "output_tokens": 28,
+        "total_tokens": 131,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    "lfm3_omni": {
+      "seconds": 1.8909439619997102,
+      "transcript": "On July twenty-first, nineteen sixty-nine, Neil Armstrong and Buzz Aldrin became the first.",
+      "usage": {
+        "type": "tokens",
+        "input_tokens": 97,
+        "output_tokens": 23,
+        "total_tokens": 120,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    "cascade_soprano": {
+      "seconds": 1.5981929200002014,
+      "transcript": "On July twenty-one, nineteen sixty-nine, the Apollo Eleven mission landed the first humans on the moon.",
+      "usage": {
+        "type": "tokens",
+        "input_tokens": 89,
+        "output_tokens": 25,
+        "total_tokens": 114,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    "cascade_tinyvoca": {
+      "seconds": 1.6524037710000812,
+      "transcript": "On July twenty-first, nineteen sixty-nine, the Apollo Eleven mission landed the first humans on the moon.",
+      "usage": {
+        "type": "tokens",
+        "input_tokens": 81,
+        "output_tokens": 25,
+        "total_tokens": 106,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    "lfm25_audio": {
+      "seconds": null,
+      "transcript": "On July twenty-first, nineteen sixty-nine, the Apollo Eleven mission launched, and the first.",
+      "note": "transcribed with Qwen3-ASR through cold llama-mtmd-cli; output was capped at 128 generation tokens"
+    },
+    "cascade_qwen3_1p7_thinking_tinyvoca": {
+      "seconds": null,
+      "transcript": "On July twenty-first, nineteen sixty-nine, American astronaut Neil Armstrong became the first human to walk on the moon and said, \"That's one small step for man, one giant leap for mankind.\"",
+      "note": "transcribed with Qwen3-ASR through cold llama-mtmd-cli"
+    }
+  }
+}

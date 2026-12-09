@@ -1,0 +1,9 @@
+
+What happened on July 21st, 1969?
+
+audio samples per second:       -nan
+text  tokens  per second:       44.0
+
+=== GENERATED TEXT ===
+What happened on July 21st, 1969?
+

@@ -1,0 +1,20 @@
+{
+  "experiment": "LFM2.5-Audio warm-server voice-chat reference benchmark",
+  "runtime": "custom llama.cpp PR 18641 liquid-audio server; not native Magnitude execution",
+  "startup_seconds": 1.52,
+  "result": {
+    "mode": "batch-input streaming-output voice chat",
+    "input_seconds": 3.328,
+    "first_text_seconds": 0.998,
+    "first_audio_seconds": 1.105,
+    "done_seconds": 12.212,
+    "output_rate": 24000,
+    "output_audio_bytes": 321600,
+    "output_audio": "/home/ubuntu/tmpaudio/lfm25serverbench/lfm25-response.wav",
+    "output_audio_seconds": 6.7,
+    "output_realtime_factor": 0.549,
+    "text": "On July twenty\u2011first, 1969, the Apollo\u202f11 mission launched, and the first astronauts Neil Armstrong and Buzz Aldrin walked on the Moon while Michael\u202fCollins orbited above. Armstrong famously said",
+    "error": null,
+    "event_count": 129
+  }
+}

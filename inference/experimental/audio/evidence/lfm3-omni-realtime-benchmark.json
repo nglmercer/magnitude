@@ -1,0 +1,312 @@
+{
+  "experiment": "LFM3-Audio realtime streaming reference benchmark",
+  "runtime": "llama.cpp server reference; not native Magnitude execution",
+  "startup_seconds": 2.66,
+  "model": "/home/ubuntu/tmpaudio/models/lfm3-omni/LFM3-Omni-2B-Q4_K_M.gguf",
+  "mmproj": "/home/ubuntu/tmpaudio/models/lfm3-omni/mmproj-LFM3-Omni-2B-Q4_K_M.gguf",
+  "transcription_paced": {
+    "mode": "transcription",
+    "paced_input": true,
+    "chunk_ms": 100,
+    "input_seconds": 3.328,
+    "first_delta_seconds": null,
+    "completed_seconds": null,
+    "completion_rtf": null,
+    "post_input_latency_seconds": null,
+    "transcript": "",
+    "error": "timeout after 30.0 s",
+    "event_count": 5,
+    "events_tail": [
+      {
+        "type": "session.created",
+        "session": {
+          "id": "sess_KoofAom1Mt28pq1lIKvoRFxcfoBi7tWE",
+          "object": "realtime.session",
+          "type": "realtime",
+          "model": "/home/ubuntu/tmpaudio/models/lfm3-omni/LFM3-Omni-2B-Q4_K_M.gguf",
+          "instructions": "",
+          "output_modalities": null,
+          "max_output_tokens": "inf",
+          "tools": [],
+          "tool_choice": "auto",
+          "audio": {
+            "input": {
+              "format": {
+                "type": "audio/pcm",
+                "rate": 16000
+              },
+              "turn_detection": null
+            },
+            "output": {
+              "format": {
+                "type": "audio/pcm",
+                "rate": 24000
+              },
+              "voice": null,
+              "language": null
+            }
+          }
+        },
+        "event_id": "event_xNVwW9ijRJ5ktODPqkELQbzp5brFE3dE"
+      },
+      {
+        "type": "session.updated",
+        "session": {
+          "id": "sess_KoofAom1Mt28pq1lIKvoRFxcfoBi7tWE",
+          "object": "realtime.session",
+          "type": "realtime",
+          "model": "/home/ubuntu/tmpaudio/models/lfm3-omni/LFM3-Omni-2B-Q4_K_M.gguf",
+          "instructions": "",
+          "output_modalities": null,
+          "max_output_tokens": "inf",
+          "tools": [],
+          "tool_choice": "auto",
+          "audio": {
+            "input": {
+              "format": {
+                "type": "audio/pcm",
+                "rate": 16000
+              },
+              "turn_detection": null
+            },
+            "output": {
+              "format": {
+                "type": "audio/pcm",
+                "rate": 24000
+              },
+              "voice": null,
+              "language": null
+            }
+          }
+        },
+        "event_id": "event_u4eEWgvpmsK4GIo5hTsrmVS0VQ49Huhe"
+      },
+      {
+        "type": "input_audio_buffer.committed",
+        "previous_item_id": null,
+        "item_id": "item_wDsIZWli9HHOUn0AS1Xpa0hU7AegVQQF",
+        "event_id": "event_cDPIGjM7P127AqAlXrfhnIvtMZaKE4UI",
+        "received_at": 3.392951
+      },
+      {
+        "type": "conversation.item.added",
+        "previous_item_id": null,
+        "item": {
+          "id": "item_wDsIZWli9HHOUn0AS1Xpa0hU7AegVQQF",
+          "object": "realtime.item",
+          "type": "message",
+          "role": "user",
+          "status": "completed",
+          "content": [
+            {
+              "type": "input_audio"
+            }
+          ]
+        },
+        "event_id": "event_aGOvqCe2kblI5REMK4Y74gPQtOOjAVfW",
+        "received_at": 3.39299
+      },
+      {
+        "type": "conversation.item.done",
+        "previous_item_id": null,
+        "item": {
+          "id": "item_wDsIZWli9HHOUn0AS1Xpa0hU7AegVQQF",
+          "object": "realtime.item",
+          "type": "message",
+          "role": "user",
+          "status": "completed",
+          "content": [
+            {
+              "type": "input_audio"
+            }
+          ]
+        },
+        "event_id": "event_2TihskRQgUfxJs8Ol3cEfLTJSiiEsbKs",
+        "received_at": 3.393047
+      }
+    ]
+  },
+  "conversation_paced": {
+    "mode": "conversation",
+    "paced_input": true,
+    "chunk_ms": 100,
+    "input_seconds": 3.328,
+    "response_create_seconds": 3.386,
+    "first_text_seconds": 3.755,
+    "first_audio_seconds": 4.118,
+    "first_audio_after_response_seconds": 0.732,
+    "done_seconds": 13.585,
+    "generation_seconds": 10.199,
+    "output_rate": 24000,
+    "output_audio_bytes": 322560,
+    "output_audio": "/home/ubuntu/tmpaudio/lfm3omni2/lfm3-conversation-output.wav",
+    "output_audio_seconds": 6.72,
+    "output_realtime_factor": 0.659,
+    "text": "On July 21st, 1969, Neil\u202fArmstrong and Buzz\u202fAldrin became the first people to walk on the Moon during Apollo\u202f11. After landing, Armstrong stepped onto the lunar surface",
+    "error": null,
+    "event_count": 144,
+    "events_tail": [
+      {
+        "type": "response.output_audio.delta",
+        "response_id": "resp_n6wGoXkHYVaj3Uugukb4CHAxb74R8xup",
+        "item_id": "item_YWpPdBo5taF39IgjJk7nv0AZqs3DZu7J",
+        "output_index": 0,
+        "content_index": 1,
+        "delta": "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",
+        "event_id": "event_X5AaH6iphhCbwqwAWJpKJIJVCT7nwNDL",
+        "received_at": 13.332126
+      },
+      {
+        "type": "response.output_audio.delta",
+        "response_id": "resp_n6wGoXkHYVaj3Uugukb4CHAxb74R8xup",
+        "item_id": "item_YWpPdBo5taF39IgjJk7nv0AZqs3DZu7J",
+        "output_index": 0,
+        "content_index": 1,
+        "delta": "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",
+        "event_id": "event_jR4WcE96Si0kZgoW1H3Oy4EU3xitcpXY",
+        "received_at": 13.405362
+      },
+      {
+        "type": "response.output_audio.delta",
+        "response_id": "resp_n6wGoXkHYVaj3Uugukb4CHAxb74R8xup",
+        "item_id": "item_YWpPdBo5taF39IgjJk7nv0AZqs3DZu7J",
+        "output_index": 0,
+        "content_index": 1,
+        "delta": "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",
+        "event_id": "event_J5rULGsLB6TUy1FlBW0z0iMqOwdgqZ08",
+        "received_at": 13.477917
+      },
+      {
+        "type": "response.output_text.delta",
+        "response_id": "resp_n6wGoXkHYVaj3Uugukb4CHAxb74R8xup",
+        "item_id": "item_YWpPdBo5taF39IgjJk7nv0AZqs3DZu7J",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " lunar",
+        "event_id": "event_hCFOPZVTiZSb9lVPG1nVgIaklTkAPojU",
+        "received_at": 13.525224
+      },
+      {
+        "type": "response.output_text.delta",
+        "response_id": "resp_n6wGoXkHYVaj3Uugukb4CHAxb74R8xup",
+        "item_id": "item_YWpPdBo5taF39IgjJk7nv0AZqs3DZu7J",
+        "output_index": 0,
+        "content_index": 0,
+        "delta": " surface",
+        "event_id": "event_OPLdUSntht9eyRwwC8npLx2I9FKq8eg6",
+        "received_at": 13.584376
+      },
+      {
+        "type": "response.output_audio.delta",
+        "response_id": "resp_n6wGoXkHYVaj3Uugukb4CHAxb74R8xup",
+        "item_id": "item_YWpPdBo5taF39IgjJk7nv0AZqs3DZu7J",
+        "output_index": 0,
+        "content_index": 1,
+        "delta": "5f/B/+f/CADs/+z/4f/U//L/9f/u/wgAGAABAPj/EAAnACkAGQAWAAkAEwATABoAKgAtAC4ALAASAPL/CgAgAAAAEwAMAPf/GQARAPj/6v/R/9r/2v/i//j/AwAYABoAEwAUAAoADwDk/9H//f8TADAAGQDb//L/CAALAO//4P8CAOf/8v8RAOL/AwAvAEEAkwBdADsANwAFACIA9P+8/+n/4P8lAEEAMgAmAO3/CQAxAAgAbwCqAK4AxACjAI0AfgA3AIUAoADBAOgANwH4ATEDZwQ4BBsCs/31+DP4nPslAOMCtgOYAwsDSwE9/1b+Df4Y//AAeACb/nX9VP1j/74A5v8kACAADADAALH/a/4b/xD/Qv+FAD8A1v/r/7/+/v0n/kn+c/8XAcUBbgLwAUAAFgAuADIAggHjARkBXAG5Ar8DggM9AhACBgJmADb/rv/vAMcB7gENASYAqP9p/p795f23/UP+lf+k/2f/bP+u/2cAhP8X/mr+bv9C/2X/RACUAIoAjwBCAIsAxAB3AGgAoP/D/78AuABBATsCrQH1AHMAHP+7/ur/YgAcAD4AdQDGAMoAlgD/ADABAwGJAJr/9f7d/uv+xf6d/gL/Kf8w/0D/zf7R/vH+If8Z/wr/OP8V/9j+lP5F/nr+rf4W/3//U/8o/xX/PP7k/Yz+/f66/ysAnf8A/wf+Ev1V/Un+bv+6AOEAUACt/wn/p/4E/7z/AQCVAPsA5QD8ALsATgANADEAFgBt/w//e/+8/zoArwCKADkA6v8y//L+3/6X/rf+9/4S/3v/T/8j/0z/Cv8L/4j/d/+m/4n/OP9I/1z/QP8e/0H/gP/s/y4AAgBxAMkA9QBIARkBeAAxAFIAvwA+ATkBBQHHAH0AUAAkANL/mv+z////nQDHAJ0ArACwAGAA+v+u/2//O/+L/wgAPgBJAB8A+//n/+H/3/+f/1//J/8s/3r/6f8FADMAhwCfAFYALgA3ABgA/v88AHQANAAKAFAAygAgAUQBeAE1AQMB/ABWAOb/IwAPACAARwACAMn/6f8mABUAHQBYAGkAbgBDAAAAx//B//X/FwAhADkAHwAOAOv/ov+//+f/6P87AFEAKwA8ACUAw/+r/9//NwBgAB4ADgAuAAMA7v/p/9b/CgBNAEgATQAIAJX/kv+l/9b/+//l/+L/6v/t/wUAAQDc/+b/IgA6ACMAEQAUABkAJQDe/9D/DQAHAAgAAgC1/9n/JAD8//X/7/+w/4b/hf+r/8f////6/+r//v/T/87/",
+        "event_id": "event_rao5adzsay2PAa0iNVV2RRxNSHMZIo6V",
+        "received_at": 13.584422
+      },
+      {
+        "response_id": "resp_n6wGoXkHYVaj3Uugukb4CHAxb74R8xup",
+        "item_id": "item_YWpPdBo5taF39IgjJk7nv0AZqs3DZu7J",
+        "output_index": 0,
+        "content_index": 0,
+        "type": "response.output_text.done",
+        "text": "On July 21st, 1969, Neil\u202fArmstrong and Buzz\u202fAldrin became the first people to walk on the Moon during Apollo\u202f11. After landing, Armstrong stepped onto the lunar surface",
+        "event_id": "event_lToqMQwkjYtnz3ywFIjfJtMpIVEaUzch",
+        "received_at": 13.584551
+      },
+      {
+        "response_id": "resp_n6wGoXkHYVaj3Uugukb4CHAxb74R8xup",
+        "item_id": "item_YWpPdBo5taF39IgjJk7nv0AZqs3DZu7J",
+        "output_index": 0,
+        "content_index": 0,
+        "type": "response.content_part.done",
+        "part": {
+          "type": "output_text",
+          "text": "On July 21st, 1969, Neil\u202fArmstrong and Buzz\u202fAldrin became the first people to walk on the Moon during Apollo\u202f11. After landing, Armstrong stepped onto the lunar surface"
+        },
+        "event_id": "event_t7U13lMLlXHqDXBz26oSauSAx5b2dcnv",
+        "received_at": 13.584576
+      },
+      {
+        "response_id": "resp_n6wGoXkHYVaj3Uugukb4CHAxb74R8xup",
+        "item_id": "item_YWpPdBo5taF39IgjJk7nv0AZqs3DZu7J",
+        "output_index": 0,
+        "content_index": 1,
+        "type": "response.output_audio.done",
+        "event_id": "event_fInx2sk6fcG51EpeZ4x3ekl2n53qSUOM",
+        "received_at": 13.584589
+      },
+      {
+        "response_id": "resp_n6wGoXkHYVaj3Uugukb4CHAxb74R8xup",
+        "item_id": "item_YWpPdBo5taF39IgjJk7nv0AZqs3DZu7J",
+        "output_index": 0,
+        "content_index": 1,
+        "type": "response.content_part.done",
+        "part": {
+          "type": "output_audio",
+          "transcript": ""
+        },
+        "event_id": "event_ugjKGXDmozReD5CYPN59Ah5yAiwaXU5t",
+        "received_at": 13.584598
+      },
+      {
+        "type": "response.output_item.done",
+        "response_id": "resp_n6wGoXkHYVaj3Uugukb4CHAxb74R8xup",
+        "output_index": 0,
+        "item": {
+          "id": "item_YWpPdBo5taF39IgjJk7nv0AZqs3DZu7J",
+          "object": "realtime.item",
+          "type": "message",
+          "role": "assistant",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "text": "On July 21st, 1969, Neil\u202fArmstrong and Buzz\u202fAldrin became the first people to walk on the Moon during Apollo\u202f11. After landing, Armstrong stepped onto the lunar surface"
+            },
+            {
+              "type": "output_audio",
+              "transcript": ""
+            }
+          ]
+        },
+        "event_id": "event_wNRgeXwd4lI3GVFpKIFsEgbrprOUGGo8",
+        "received_at": 13.584608
+      },
+      {
+        "type": "response.done",
+        "response": {
+          "id": "resp_n6wGoXkHYVaj3Uugukb4CHAxb74R8xup",
+          "object": "realtime.response",
+          "status": "completed",
+          "output": [
+            {
+              "id": "item_YWpPdBo5taF39IgjJk7nv0AZqs3DZu7J",
+              "object": "realtime.item",
+              "type": "message",
+              "role": "assistant",
+              "status": "completed",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "On July 21st, 1969, Neil\u202fArmstrong and Buzz\u202fAldrin became the first people to walk on the Moon during Apollo\u202f11. After landing, Armstrong stepped onto the lunar surface"
+                },
+                {
+                  "type": "output_audio",
+                  "transcript": ""
+                }
+              ]
+            }
+          ],
+          "usage": {
+            "output_tokens": 128
+          }
+        },
+        "event_id": "event_i5vBnvTyHeyeSbzXqPOhzYQi3YeEzXmN",
+        "received_at": 13.584629
+      }
+    ]
+  }
+}

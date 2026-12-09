@@ -1,0 +1,45 @@
+{
+  "file": "/home/ubuntu/tmpaudio/models/lfm3-omni/LFM3-Omni-2B-Q4_K_M.gguf",
+  "version": 3,
+  "tensor_count": 287,
+  "metadata_count": 43,
+  "metadata": {
+    "general.architecture": "lfm3",
+    "general.type": "model",
+    "general.sampling.top_k": 1,
+    "general.sampling.temp": 0.0,
+    "general.sampling.penalty_repeat": 1.0,
+    "general.name": "LFM3 Omni 2B",
+    "general.basename": "LFM3-Omni",
+    "general.size_label": "2B",
+    "general.license": "other",
+    "general.license.name": "lfm1.0",
+    "general.license.link": "LICENSE",
+    "general.tags": [
+      "liquid",
+      "lfm3",
+      "lfm3-omni",
+      "omni",
+      "audio",
+      "vision",
+      "speech-to-speech",
+      "edge",
+      "conversational",
+      "custom_code",
+      "any-to-any"
+    ],
+    "general.languages": {
+      "count": 23,
+      "first": [
+        "en",
+        "ar",
+        "zh",
+        "fr"
+      ]
+    },
+    "general.quantization_version": 2,
+    "general.file_type": 15
+  },
+  "audio_tensor_count": 0,
+  "audio_tensors": []
+}

@@ -78,7 +78,11 @@ async def stream_transcription(port: int, input_audio: Path, chunk_ms: int, pace
                     transcript = item.get("transcript", transcript)
                     completed = at
 
-        await asyncio.gather(sender(), receiver())
+        input_seconds = len(pcm) / 2 / rate
+        try:
+            await asyncio.wait_for(asyncio.gather(sender(), receiver()), timeout=max(30.0, input_seconds + 20.0))
+        except asyncio.TimeoutError:
+            error = error or f"timeout after {max(30.0, input_seconds + 20.0):.1f} s"
     input_seconds = len(pcm) / 2 / rate
     return {
         "mode": "transcription",
@@ -161,8 +165,11 @@ async def stream_conversation(port: int, input_audio: Path, chunk_ms: int, paced
                     done = at
                     return
 
-        await asyncio.gather(sender(), receiver())
-    input_seconds = len(pcm) / 2 / rate
+        input_seconds = len(pcm) / 2 / rate
+        try:
+            await asyncio.wait_for(asyncio.gather(sender(), receiver()), timeout=max(45.0, input_seconds + 35.0))
+        except asyncio.TimeoutError:
+            error = error or f"timeout after {max(45.0, input_seconds + 35.0):.1f} s"
     output_seconds = len(audio) / 2 / output_rate if output_rate else None
     generation_seconds = done - response_created_at if done is not None and response_created_at is not None else None
     if output_rate and audio:
@@ -218,7 +225,8 @@ async def run(args: argparse.Namespace) -> dict:
             "model": str(args.model),
             "mmproj": str(args.mmproj),
         }
-        result["transcription_paced"] = await stream_transcription(args.port, args.input_audio, args.chunk_ms, True)
+        if not args.skip_transcription:
+            result["transcription_paced"] = await stream_transcription(args.port, args.input_audio, args.chunk_ms, True)
         result["conversation_paced"] = await stream_conversation(args.port, args.input_audio, args.chunk_ms, True, args.max_output_tokens, args.output_dir / "lfm3-conversation-output.wav")
         return result
     finally:
@@ -238,6 +246,7 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=18084)
     parser.add_argument("--chunk-ms", type=int, default=100)
     parser.add_argument("--max-output-tokens", type=int, default=128)
+    parser.add_argument("--skip-transcription", action="store_true")
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     try:

@@ -1,0 +1,11 @@
+
+On July twenty‑first, 1969, the Apollo 11 mission launched, and the first astronauts Neil Armstrong and Buzz Aldrin walked on the Moon while Michael Collins orbited above. Armstrong famously said
+audio samples per second:    21572.3
+text  tokens  per second:        5.7
+
+=== GENERATED AUDIO ===
+Saved to /home/ubuntu/tmpaudio/lfm25bench/response-n128.wav
+
+=== GENERATED TEXT ===
+On July twenty‑first, 1969, the Apollo 11 mission launched, and the first astronauts Neil Armstrong and Buzz Aldrin walked on the Moon while Michael Collins orbited above. Armstrong famously said
+

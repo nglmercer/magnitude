@@ -1,0 +1,45 @@
+{
+  "experiment": "semantic voice-chat cascade reference benchmark",
+  "runtime": "llama.cpp persistent-server reference; not native Magnitude execution",
+  "llm_reasoning": "on",
+  "startup_seconds": {
+    "asr": 2.164,
+    "llm": 2.563,
+    "tts": 0.309
+  },
+  "input_seconds": 3.328,
+  "transcript": "What happened on July twenty-first, nineteen sixty-nine?",
+  "answer_text": "On July 21, 1969, American astronaut Neil Armstrong became the first human to walk on the Moon and said, \"That's one small step for man, one giant leap for mankind.\"",
+  "asr": {
+    "wall_seconds": 1.076,
+    "done_after_start_seconds": 1.076,
+    "rtf": 0.323
+  },
+  "llm": {
+    "wall_seconds": 2.903,
+    "done_after_start_seconds": 3.979,
+    "usage": {
+      "completion_tokens": 48,
+      "prompt_tokens": 36,
+      "total_tokens": 84,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "finish_reason": "stop"
+  },
+  "tts": {
+    "wall_seconds": 0.311,
+    "first_byte_seconds": 0.31,
+    "output_seconds": 10.016,
+    "realtime_factor": 32.22,
+    "output": "/home/ubuntu/tmpaudio/cascadebench17thinktiny/cascade-response.wav"
+  },
+  "speech_to_speech": {
+    "wall_seconds": 4.291,
+    "after_upload_latency_seconds": 4.291,
+    "input_transfer": "batch upload, not realtime-paced",
+    "input_rtf": 1.289,
+    "output_realtime_factor": 2.334
+  }
+}

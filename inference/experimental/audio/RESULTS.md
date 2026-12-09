@@ -118,8 +118,75 @@ A separate Qwen3-ASR transcription of the generated WAV confirmed intelligible
 speech for the answer. This is a positive realtime-architecture result: causal
 audio input, streaming output audio and unified ASR/TTS all work in the modern
 artifact. On this CPU it is near-realtime rather than faster-than-realtime;
-the smaller split Qwen3-ASR + tiny-voca pipeline remains much faster, but it
-is utterance-based rather than truly streaming.
+the smaller split Qwen3-ASR + tiny-voca loop remains much faster for
+transcribe-and-resynthesize, but that loop is not a semantic voice assistant
+and is utterance-based rather than truly streaming.
+
+
+## Modern alternatives: performance and equivalence comparison
+
+All models in this round used the same 3.328 s spoken question
+(`evidence/question-input.wav`). "After end" means after the user finishes
+speaking. For batch-input cascades, the upload happens after the utterance, so
+wall time after upload is the closest equivalent. This distinction matters:
+LFM3 realtime input is already being encoded while the user speaks; the cascade
+measurement starts only once the complete WAV exists.
+
+| System | Artifact size | Input path | First audio after end | Completion after end/upload | Output factor | Semantic result |
+| --- | ---: | --- | ---: | ---: | ---: | --- |
+| LFM3-Audio-2B Q4 | 1213 MiB | true streaming websocket | 0.707 s | 10.8 s | 0.659x realtime | Correct, detailed |
+| LFM3-Omni-2B Q4 | 1327 MiB | true streaming websocket | 0.732 s | 10.2 s | 0.659x realtime | Correct but capped/truncated |
+| LFM2.5-Audio-1.5B Q4 custom runner | 1025 MiB | batch WAV input, streaming output | 1.105 s | 12.2 s | 0.549x realtime | Partly incorrect and capped/truncated |
+| Qwen3-ASR-0.6B + Qwen3-1.7B reasoning-on + tiny-voca | 2220 MiB | batch stages | 4.291 s | 4.291 s | output generation 32.2x realtime in TTS stage | Correct |
+| Qwen3-ASR-0.6B + Qwen3-4B reasoning-off + Soprano | 3493 MiB | batch stages | 3.740 s | 3.740 s | output generation 12.0x realtime in TTS stage | Correct |
+| Qwen3-ASR-0.6B + Qwen3-0.6B/1.7B reasoning-off + Soprano | 1520 MiB and up | batch stages | 3.5 s | 3.5 s | fast | Incorrect in both small-LLM runs |
+
+Important interpretation:
+
+1. **Best true realtime architecture: LFM3-Audio.** It is the smallest tested
+   unified artifact with causal streaming input, live transcription, semantic
+   voice chat and streaming speech output. It starts speaking about 0.7 s after
+   the user stops; generation itself is 0.659x realtime on this CPU, so it is
+   responsive but not faster than playback for long replies.
+2. **LFM3-Omni is almost equivalent for audio speed, not superior.** Omni's
+   first-audio latency and output factor matched LFM3-Audio within noise, but
+   its mmproj is about 114 MiB larger and `/v1/realtime?intent=transcription`
+   timed out after 30 s in this llama.cpp revision while conversation mode
+   worked. Use Omni only when vision/omni input is actually needed.
+3. **LFM2.5-Audio is a generation behind and not yet a clean reference.** It
+   is smaller and its custom server starts output quickly (1.105 s), but input
+   is batch WAV rather than true incremental streaming, output generation was
+   slower (0.549x realtime), and the answer mixed correct moon-landing content
+   with an incorrect Apollo launch statement. It also required building custom
+   `llama-liquid-audio-*` runners from llama.cpp PR 18641; upstream llama.cpp
+   does not ship the complete runner yet.
+4. **A cascade can beat unified models in total completion time, but not in
+   interaction shape.** The correct Qwen3-1.7B reasoning-on + tiny-voca cascade
+   completed in 4.291 s after batch upload; the correct Qwen3-4B + Soprano
+   cascade completed in 3.740 s. That is much faster completion than the unified
+   models, but audio did not begin until the end of the batch pipeline in this
+   harness. A streaming LLM/sentence-level TTS cascade could reduce first-audio
+   latency, but that pipeline was not implemented here.
+5. **Reasoning quality is the semantic bottleneck, not ASR/TTS.** With
+   reasoning off, both Qwen3-0.6B and Qwen3-1.7B hallucinated plausible-sounding
+   but wrong answers. Qwen3-1.7B with reasoning enabled answered correctly in
+   2.6-2.9 s. Thus the original strict sub-1B system is proven for ASR and TTS
+   mechanics, but not for semantically reliable voice assistance on this test.
+6. **tiny-voca is the throughput winner; Soprano is still lightweight.** In the
+   correct 1.7B cascade, tiny-voca produced 10.016 s of speech in 0.311 s
+   (32.2x realtime). Soprano produced 9.472 s in 1.501 s (6.31x realtime).
+   Independent Qwen3-ASR retranscription confirmed both were intelligible
+   (`evidence/asr-quality.json`); this experiment did not score naturalness.
+
+Evidence: `evidence/lfm3-realtime-benchmark.json`,
+`evidence/lfm3-omni-realtime-benchmark.json`,
+`evidence/lfm25-server-benchmark.json`,
+`evidence/cascade-qwen3-1p7-thinking-tinyvoca.json`,
+`evidence/cascade-qwen3-1p7-thinking-soprano.json`,
+`evidence/cascade-qwen3-4b-soprano.json`,
+`evidence/cascade-qwen3-4b-tinyvoca.json`,
+`evidence/cascade-qwen3-0p6-soprano.json`,
+`evidence/cascade-qwen3-1p7-soprano.json`, and the corresponding WAV files.
 
 ## Chunked ASR fallback
 
@@ -156,9 +223,10 @@ viable sub-1B CPU TTS candidates measured here.
 
 ## Architectural conclusions for Magnitude
 
-1. **The premise is viable.** Real sub-1B GGUF ASR and TTS artifacts can form a
-   faster-than-realtime speech-in/speech-out pipeline on ordinary CPU when kept
-   loaded.
+1. **The premise is viable for audio mechanics.** Real sub-1B GGUF ASR and TTS
+   artifacts can form a faster-than-realtime speech-in/speech-out pipeline on
+   ordinary CPU when kept loaded. Semantic correctness is a separate problem
+   dominated by the language model; the tested sub-1B text LLM was not reliable.
 2. **The bottleneck is architecture integration, not host mel cost.** Rust
    log-mel preparation is only about 1.5% of realtime for the test input.
 3. **ASR is closest to native implementation.** The decoder backbone is now
@@ -181,6 +249,12 @@ viable sub-1B CPU TTS candidates measured here.
    For a first native Magnitude TTS target, tiny-voca or Soprano remain better
    speed candidates; LFM3-Audio is the better architecture reference for true
    realtime any-to-any audio.
+7. **Recommended split depends on the product target.** For true realtime
+   interaction, copy the LFM3-Audio architecture contract. For maximum CPU
+   throughput with correct simple answers, the cascaded Qwen3-ASR-0.6B +
+   Qwen3-1.7B reasoning-on + tiny-voca/Soprano stack was faster end-to-end but
+   batch-oriented and larger on disk. LFM2.5-Audio should wait for upstream
+   runner support; LFM3-Omni should be used only when vision/omni input matters.
 
 ## Reproduction entry points
 
@@ -190,6 +264,8 @@ viable sub-1B CPU TTS candidates measured here.
 - `bench_audio.py` measures cold-process ASR plus TTS loops.
 - `server_loop_bench.py` measures persistent-server speech-in/speech-out loops.
 - `chunked_asr_bench.py` measures the non-incremental chunked ASR fallback.
-- `realtime_lfm3_bench.py` measures true websocket streaming ASR and speech-in/speech-out conversation with LFM3-Audio.
+- `realtime_lfm3_bench.py` measures true websocket streaming ASR and speech-in/speech-out conversation with LFM3-Audio/Omni.
+- `lfm25_server_bench.py` measures the custom LFM2.5 liquid-audio server.
+- `cascade_voice_bench.py` measures semantic ASR -> LLM -> TTS voice-chat cascades.
 - `engine/families/llama/examples/qwen3vl_inspect.rs` validates experimental
   Magnitude recognition of the Qwen3-ASR decoder backbone.

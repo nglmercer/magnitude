@@ -1,0 +1,36 @@
+{
+  "file": "/home/ubuntu/tmpaudio/models/lfm25-audio/LFM2.5-Audio-1.5B-Q4_0.gguf",
+  "version": 3,
+  "tensor_count": 148,
+  "metadata_count": 38,
+  "metadata": {
+    "general.architecture": "lfm2",
+    "general.type": "model",
+    "general.name": "LFM2.5 Audio 1.5B",
+    "general.basename": "LFM2.5-Audio",
+    "general.size_label": "1.5B",
+    "general.license": "other",
+    "general.license.name": "lfm1.0",
+    "general.license.link": "LICENSE",
+    "general.base_model.count": 1,
+    "general.base_model.0.name": "LFM2 1.2B",
+    "general.base_model.0.organization": "LiquidAI",
+    "general.base_model.0.repo_url": "https://huggingface.co/LiquidAI/LFM2-1.2B",
+    "general.tags": [
+      "liquid",
+      "lfm2",
+      "audio",
+      "lfm2-audio",
+      "speech-to-speech",
+      "liquid-audio",
+      "audio-to-audio"
+    ],
+    "general.languages": [
+      "en"
+    ],
+    "general.quantization_version": 2,
+    "general.file_type": 2
+  },
+  "audio_tensor_count": 0,
+  "audio_tensors": []
+}

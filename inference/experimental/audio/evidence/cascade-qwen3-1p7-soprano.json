@@ -1,0 +1,43 @@
+{
+  "experiment": "semantic voice-chat cascade reference benchmark",
+  "runtime": "llama.cpp persistent-server reference; not native Magnitude execution",
+  "startup_seconds": {
+    "asr": 2.458,
+    "llm": 2.352,
+    "tts": 0.204
+  },
+  "input_seconds": 3.328,
+  "transcript": "What happened on July twenty-first, nineteen sixty-nine?",
+  "answer_text": "A bomb was exploded at the University of California, Berkeley, killing 14 people and injuring over 150.",
+  "asr": {
+    "wall_seconds": 0.921,
+    "done_after_start_seconds": 0.921,
+    "rtf": 0.277
+  },
+  "llm": {
+    "wall_seconds": 1.595,
+    "done_after_start_seconds": 2.517,
+    "usage": {
+      "completion_tokens": 26,
+      "prompt_tokens": 40,
+      "total_tokens": 66,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "finish_reason": "stop"
+  },
+  "tts": {
+    "wall_seconds": 1.005,
+    "first_byte_seconds": 1.005,
+    "output_seconds": 6.4,
+    "realtime_factor": 6.368,
+    "output": "/home/ubuntu/tmpaudio/cascadebench17/cascade-response.wav"
+  },
+  "speech_to_speech": {
+    "wall_seconds": 3.523,
+    "input_rtf": 1.059,
+    "output_realtime_factor": 1.817,
+    "input_transfer": "batch upload, not realtime-paced"
+  }
+}

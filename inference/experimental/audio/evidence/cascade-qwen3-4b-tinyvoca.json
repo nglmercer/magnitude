@@ -1,0 +1,43 @@
+{
+  "experiment": "semantic voice-chat cascade reference benchmark",
+  "runtime": "llama.cpp persistent-server reference; not native Magnitude execution",
+  "startup_seconds": {
+    "asr": 1.849,
+    "llm": 3.755,
+    "tts": 0.306
+  },
+  "input_seconds": 3.328,
+  "transcript": "What happened on July twenty-first, nineteen sixty-nine?",
+  "answer_text": "On July 21, 1969, the Apollo 11 mission landed the first humans on the Moon.",
+  "asr": {
+    "wall_seconds": 0.851,
+    "done_after_start_seconds": 0.851,
+    "rtf": 0.256
+  },
+  "llm": {
+    "wall_seconds": 3.022,
+    "done_after_start_seconds": 3.873,
+    "usage": {
+      "completion_tokens": 27,
+      "prompt_tokens": 40,
+      "total_tokens": 67,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "finish_reason": "stop"
+  },
+  "tts": {
+    "wall_seconds": 0.174,
+    "first_byte_seconds": 0.174,
+    "output_seconds": 5.483,
+    "realtime_factor": 31.463,
+    "output": "/home/ubuntu/tmpaudio/cascadebench4btiny/cascade-response.wav"
+  },
+  "speech_to_speech": {
+    "wall_seconds": 4.048,
+    "input_rtf": 1.216,
+    "output_realtime_factor": 1.354,
+    "input_transfer": "batch upload, not realtime-paced"
+  }
+}

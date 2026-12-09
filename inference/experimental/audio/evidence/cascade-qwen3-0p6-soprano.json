@@ -1,0 +1,43 @@
+{
+  "experiment": "semantic voice-chat cascade reference benchmark",
+  "runtime": "llama.cpp persistent-server reference; not native Magnitude execution",
+  "startup_seconds": {
+    "asr": 2.344,
+    "llm": 1.75,
+    "tts": 0.204
+  },
+  "input_seconds": 3.328,
+  "transcript": "What happened on July twenty-first, nineteen sixty-nine?",
+  "answer_text": "On July 21, 1969, the United Nations General Assembly voted to pass a resolution condemning the U.S. government's actions in Vietnam.",
+  "asr": {
+    "wall_seconds": 1.15,
+    "done_after_start_seconds": 1.151,
+    "rtf": 0.346
+  },
+  "llm": {
+    "wall_seconds": 0.859,
+    "done_after_start_seconds": 2.01,
+    "usage": {
+      "completion_tokens": 34,
+      "prompt_tokens": 40,
+      "total_tokens": 74,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "finish_reason": "stop"
+  },
+  "tts": {
+    "wall_seconds": 1.494,
+    "first_byte_seconds": 1.493,
+    "output_seconds": 8.32,
+    "realtime_factor": 5.57,
+    "output": "/home/ubuntu/tmpaudio/cascadebench/cascade-response.wav"
+  },
+  "speech_to_speech": {
+    "wall_seconds": 3.509,
+    "input_rtf": 1.054,
+    "output_realtime_factor": 2.371,
+    "input_transfer": "batch upload, not realtime-paced"
+  }
+}

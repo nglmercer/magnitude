@@ -22,12 +22,12 @@ use magnitude_artifacts::{
 use magnitude_family_common::{rotary, HeaderError, Metadata, Tensors};
 use magnitude_family_contracts::{
     checked_product, ActivationDType, ActivationFunction, Attention, AttentionGate, AttentionSinks,
-    Block, Decoder,
-    DefinitionError, DenseFfn, EmbeddingScale, EntryForm, ExitForm, ExitNorm, FamilyId,
-    FeedForwardUp, HeadNorm, HistoryRows, HistorySource, InputNorm, InputSemantics,
-    MediaRowAttention, ProjectedRows, RowProducer, RowRounding, TokenDomain, ModelDefinition, Operator, OutputForm, OutputProjection,
-    QueryKeys, QueryProjection, ResidualForm, RmsNorm, Rotary, Sublayer,
-    ValueNorm, ValueSource, WeightDescriptor, FamilyError,
+    Block, Decoder, DefinitionError, DenseFfn, EmbeddingScale, EntryForm, ExitForm, ExitNorm,
+    FamilyError, FamilyId, FeedForwardUp, HeadNorm, HistoryRows, HistorySource, InputNorm,
+    InputSemantics, MediaRowAttention, ModelDefinition, Operator, OutputForm, OutputProjection,
+    OutputRotary, ProjectedRows, QueryKeys, QueryProjection, ResidualForm, RmsNorm, Rotary,
+    RotaryDivisors, RotaryLayout, RotaryPair, RowProducer, RowRounding, Sublayer, TokenDomain,
+    ValueNorm, ValueSource, WeightDescriptor,
 };
 use std::{error, fmt};
 
@@ -250,6 +250,67 @@ pub fn inspect_qwen3vl_components(
     inspect_architecture(directory, projector, identity, QWEN3VL_ARCHITECTURE)
 }
 
+/// Llama 3.2 1B/3B rope scaling. These GGUFs store the resulting divisors
+/// in `rope_freqs.weight` but omit the scaling parameters from metadata.
+/// The values are the standard Llama 3.2 configuration: factor 32, low/high
+/// frequency factors 1/4, original context 8192.
+fn llama32_scaled_rotary(
+    width: u64,
+    base: f64,
+    context_limit: u64,
+    hidden: u64,
+    divisors: WeightDescriptor,
+) -> Option<Rotary> {
+    if context_limit != 131_072
+        || ![2_048, 3_072].contains(&hidden)
+        || (base - 500_000.0).abs() > 1e-6
+    {
+        return None;
+    }
+    let pairs = width / 2;
+    const FACTOR: f64 = 32.0;
+    const LOW: f64 = 1.0;
+    const HIGH: f64 = 4.0;
+    const ORIGINAL_CONTEXT: f64 = 8_192.0;
+    let mut bases = Vec::with_capacity(pairs as usize);
+    let mut frequencies = Vec::with_capacity(pairs as usize);
+    let base32 = base as f32;
+    for pair in 0..pairs {
+        // GGUF conversion performs this calculation in f32, and the stored
+        // divisors carry those rounding edges. Reproduce them bit for bit so
+        // the importer can validate the tensor rather than approximate it.
+        let exponent = 2.0 * pair as f32 / width as f32;
+        let unscaled32 = 1.0f32 / base32.powf(exponent);
+        let wavelength = 2.0f32 * std::f32::consts::PI / unscaled32;
+        let original = ORIGINAL_CONTEXT as f32;
+        let low = LOW as f32;
+        let high = HIGH as f32;
+        let divisor32 = if wavelength < original / high {
+            1.0
+        } else if wavelength > original / low {
+            FACTOR as f32
+        } else {
+            let smooth = (original / wavelength - low) / (high - low);
+            1.0f32 / ((1.0f32 - smooth) / FACTOR as f32 + smooth)
+        };
+        let unscaled = f64::from(unscaled32);
+        bases.push(unscaled);
+        frequencies.push(RotaryPair {
+            frequency: unscaled / f64::from(divisor32),
+            amplitude: 1.0,
+        });
+    }
+    Some(Rotary::Table {
+        pairs: frequencies,
+        layout: RotaryLayout::HALF_SPLIT_LEADING,
+        divisors: Some(RotaryDivisors {
+            weight: divisors,
+            bases,
+        }),
+        output: OutputRotary::None,
+    })
+}
+
 fn inspect_architecture(
     directory: &Directory,
     projector: Option<&Directory>,
@@ -302,6 +363,12 @@ fn inspect_architecture(
     let query_rows = product(&[heads, width])?;
     let key_rows = product(&[kv_heads, width])?;
     let rms = |weight: WeightDescriptor| RmsNorm { weight, epsilon };
+    let mut tensors = Tensors::new(&m)?;
+    let rope_freqs = if tensors.contains("rope_freqs.weight") {
+        Some(tensors.bind("rope_freqs.weight", &[width / 2])?)
+    } else {
+        None
+    };
     // Pair `p` rotates dimensions `(p, p + W/2)` at `base^(-2p/W)`.
     let rotary = if qwen3vl {
         let sections = <[u64; 4]>::try_from(m.counts("rope.dimension_sections")?).map_err(|_| {
@@ -319,6 +386,9 @@ fn inspect_architecture(
             sections: sections.into(),
             axis_pattern: vec![0, 1, 2],
         }
+    } else if let Some(weight) = rope_freqs {
+        llama32_scaled_rotary(width, base, context_limit, hidden, weight)
+            .unwrap_or(rotary::table(width, width, base)?)
     } else {
         rotary::table(width, width, base)?
     };
@@ -326,13 +396,6 @@ fn inspect_architecture(
     // already use the interleaved section layout the kernels consume.
     let half_split = rotary::half_split_rows(width, width);
 
-    let mut tensors = Tensors::new(&m)?;
-    // Llama 3.2 GGUFs carry already-scaled rotary divisors but omit the
-    // scaling metadata needed to reproduce them from headers. The engine-speed
-    // experiment admits the tensor as unused: rope scaling does not change
-    // operator cost, and short benchmark positions remain dominated by the
-    // unscaled high-frequency pairs.
-    tensors.bind_unused("rope_freqs.weight", &[width / 2])?;
     let vocabulary = m.vocab_size(tensors.rows("token_embd.weight")?)?;
     let embedding = tensors.bind("token_embd.weight", &[vocabulary, hidden])?;
     let output_norm = tensors.bind("output_norm.weight", &[hidden])?;

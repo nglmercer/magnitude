@@ -1,0 +1,149 @@
+{
+  "created_at": "2026-12-09T22:44:25Z",
+  "host": "8-core Intel Xeon Platinum 8259CL, CPU only",
+  "model": "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+  "protocol_notes": [
+    "External non-streaming round trips with max_tokens=1 and cache-defeating UUID prefixes; usage.prompt_tokens is the server tokenizer count.",
+    "Magnitude 512-row and 1024-row figures are exploratory single/two-run measurements, not mrig ab results.",
+    "llama.cpp used --no-cache-prompt --cache-reuse 0 -t 8 on the same GGUF."
+  ],
+  "prefill_scaling": [
+    {
+      "prompt_tokens_approx": 140,
+      "magnitude_512_rows": {
+        "seconds": 1.0976289099999121,
+        "tokens": 141,
+        "tokens_per_second": 128.5
+      },
+      "magnitude_1024_rows": {
+        "mean_seconds": 1.197891340500064,
+        "mean_tokens": 142,
+        "tokens_per_second": 118.5
+      },
+      "llama_cpp": {
+        "mean_seconds": 0.6919523385,
+        "mean_tokens": 139.5,
+        "tokens_per_second": 201.6,
+        "mean_cpu_percent": 728.1
+      }
+    },
+    {
+      "prompt_tokens_approx": 365,
+      "magnitude_512_rows": {
+        "seconds": 1.8601137079986074,
+        "tokens": 365,
+        "tokens_per_second": 196.2
+      },
+      "magnitude_1024_rows": {
+        "mean_seconds": 2.2750781445,
+        "mean_tokens": 371.5,
+        "tokens_per_second": 163.3
+      },
+      "llama_cpp": {
+        "mean_seconds": 1.574595178,
+        "mean_tokens": 368,
+        "tokens_per_second": 233.7,
+        "mean_cpu_percent": 719.4
+      }
+    },
+    {
+      "prompt_tokens_approx": 1279,
+      "magnitude_512_rows": {
+        "seconds": 7.2041110190002655,
+        "tokens": 1279,
+        "tokens_per_second": 177.5
+      },
+      "magnitude_1024_rows": {
+        "mean_seconds": 7.304123759,
+        "mean_tokens": 1278.5,
+        "tokens_per_second": 175.0
+      },
+      "llama_cpp": {
+        "mean_seconds": 6.0359483765,
+        "mean_tokens": 1280,
+        "tokens_per_second": 212.1,
+        "mean_cpu_percent": 733.3
+      }
+    },
+    {
+      "prompt_tokens_approx": 1888,
+      "magnitude_512_rows": {
+        "seconds": 12.146920281998973,
+        "tokens": 1887,
+        "tokens_per_second": 155.3
+      },
+      "magnitude_1024_rows": {
+        "mean_seconds": 12.9806446725,
+        "mean_tokens": 1888,
+        "tokens_per_second": 145.4
+      },
+      "llama_cpp": {
+        "mean_seconds": 9.540508151,
+        "mean_tokens": 1886,
+        "tokens_per_second": 197.7,
+        "mean_cpu_percent": 723.3
+      }
+    }
+  ],
+  "cpu_prefill_1024_experiment": {
+    "change": "admit MAX_CLASS_ROWS on CPU and run --prefill-tokens 1024",
+    "startup_seconds": 74.59,
+    "result": "reverted: no throughput improvement; small and very long prompts were slower than the 512-row baseline in this exploratory comparison"
+  },
+  "short_context_tuning_experiment": {
+    "change": "add 128 to tuning workload contexts so M=65..129 kernels carry nonzero objective weight",
+    "startup_seconds": 74.84,
+    "native_server_log_ms": {
+      "prompt": [
+        789.790371,
+        852.120441,
+        718.475896,
+        843.227665,
+        858.652038
+      ],
+      "decode": [
+        3008.067549,
+        3190.188702,
+        3097.591787,
+        3058.470961,
+        2931.232626
+      ]
+    },
+    "baseline_reference": {
+      "prompt_tokens_per_second": 99.08247470899863,
+      "decode_tokens_per_second": 23.649760762089432
+    },
+    "result": "reverted: isolated M=65..129 tuning qualified candidates but end-to-end prompt/decode latency regressed or did not improve; microbenchmark tuning was not predictive of whole-request latency"
+  },
+  "rope_correctness": {
+    "change": "derive Llama 3.2 rope scaling with the same f32 operations as GGUF conversion and bind rope_freqs.weight as validated divisors",
+    "result": "kept: magnitude-engine starts and serves Llama-3.2-1B; prior experimental fallback ignored the stored divisors",
+    "final_control": {
+      "startup_seconds": 12.27,
+      "native_server_log_ms": {
+        "prompt": [
+          792.832022,
+          695.491657,
+          846.158357,
+          852.669674,
+          662.667952
+        ],
+        "decode": [
+          2978.138073,
+          2849.581747,
+          3130.818269,
+          3039.608369,
+          2831.281536
+        ]
+      },
+      "input_tokens": [
+        74,
+        75,
+        76,
+        74,
+        75
+      ],
+      "note": "final binary with exact rope and workload/1024-row experiments reverted; spread overlaps the short-context tuning experiment, so the regression cannot be attributed solely to that tuning policy"
+    }
+  }
+}

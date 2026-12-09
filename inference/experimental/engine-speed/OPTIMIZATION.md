@@ -42,6 +42,68 @@ Lectura:
   8 cores; no es un problema trivial de “un solo hilo”, aunque sí puede haber
   pérdida por sincronización/particionamiento.
 
+
+## Segunda ronda experimental: prefill scaling y dos hipótesis revertidas
+
+Evidencia nueva: `evidence/prefill-scaling-experiment.json`.
+
+### Scaling de prefill en el mismo modelo GGUF
+
+| Prompt aprox. | Magnitude 512 rows | Magnitude 1024 rows experimental | llama.cpp |
+|---:|---:|---:|---:|
+| 140 tokens | 128 tok/s | 118 tok/s | 202 tok/s |
+| 365 tokens | 196 tok/s | 163 tok/s | 234 tok/s |
+| 1279 tokens | 177 tok/s | 175 tok/s | 212 tok/s |
+| 1888 tokens | 155 tok/s | 145 tok/s | 198 tok/s |
+
+Lectura:
+
+- El prefill de Magnitude mejora con prompts medianos, pero sigue por debajo de
+  llama.cpp; la brecha es mayor en prompts cortos/interactivos.
+- Los procesos usan ~7.2-7.3 cores en llama.cpp y ~6.9 cores en Magnitude durante
+  prefill, así que la diferencia principal no es simplemente activar más hilos.
+- La identidad de tuning detectada por Magnitude es `x86v4vnni`: la CPU sí se
+  reconoce como AVX-512/VNNI. El trabajo restante es la calidad/integración de
+  esos kernels, no descubrir la CPU.
+
+### Hipótesis medida y revertida: subir prefill CPU a 1024 rows
+
+Se admitió experimentalmente `MAX_CLASS_ROWS` en CPU y se ejecutó con
+`--prefill-tokens 1024`. No mejoró el throughput: los prompts pequeños y muy
+largos fueron iguales o peores que con 512 rows, y la primera preparación costó
+~74.6 s. El cambio se revirtió.
+
+Conclusión: el cap de 512 rows no es el cuello principal en esta CPU.
+
+### Hipótesis medida y revertida: tunear clases cortas M=65..129
+
+El tuning normal optimiza prefill de contexto completo; en esta carga eso cae en
+chunks exactos de 512 rows, dejando las clases de prompts cortos con peso cero.
+Se añadió experimentalmente un contexto de tuning de 128 tokens para obligar a
+medir `M=65..129`.
+
+El tuner sí encontró candidatos “qualified” en microbenchmarks, pero la medida de
+servidor completo empeoró o no mejoró:
+
+- prompt nativo medido: 718-859 ms para 74-75 tokens;
+- decode nativo medido: 2931-3190 ms para 64 tokens;
+- referencia anterior: ~716 ms de prompt y ~2663 ms de decode equivalentes.
+
+El cambio se revirtió. El control final con rope exacta y sin ese cambio mostró
+una dispersión parecida (prompt 663-853 ms, decode 2831-3131 ms), así que la
+regresión no puede atribuirse solo al tuning; lo que sí queda demostrado es que
+el tuning aislado **no produjo una mejora end-to-end**. Conclusión importante:
+los microbenchmarks aislados de kernel no fueron predictivos del camino completo;
+la optimización de prefill debe validarse end-to-end y probablemente atacar
+packing/layout/scheduling, no solo elegir otro tile en una clase.
+
+### Corrección conservada: rope real de Llama 3.2
+
+Se implementó derivación de `rope_freqs.weight` para Llama 3.2 1B/3B reproduciendo
+las operaciones f32 del conversor GGUF. El servidor ya carga y sirve el modelo con
+los divisores validados en vez de ignorar el tensor. Esto es una corrección de
+correctitud necesaria para usabilidad real; no se espera que cambie velocidad.
+
 ## Cambios propuestos, por prioridad
 
 ### P0 — usabilidad inmediata
@@ -55,12 +117,10 @@ Lectura:
      puede ser suficiente para empezar mientras se optimiza.
 
 2. **Completar soporte real de Llama 3.2.**
-   - Implementar correctamente `rope_freqs.weight` o leer/exportar scaling
-     metadata en GGUF.
-   - Convertir el soporte experimental de tied embeddings en camino admitido y
-     validado.
-   - Motivo: el benchmark fue correcto en posiciones cortas, pero el rope actual
-     no es production-complete.
+   - Hecho en esta rama de forma experimental: `rope_freqs.weight` se deriva y
+     valida para Llama 3.2 1B/3B.
+   - Falta para producción: generalizar metadata de rope scaling y convertir el
+     soporte experimental de tied embeddings en camino admitido y validado.
 
 3. **Medir prefill como métrica de primera clase.**
    - Añadir prompts de 32/128/512/2048 tokens al harness.
@@ -69,11 +129,11 @@ Lectura:
 
 ### P1 — CPU: cerrar la brecha de prefill
 
-4. **Añadir kernels AVX-512 VNNI para quant dot/GEMM.**
-   - Esta CPU expone `avx512_vnni`; no se encontró uso explícito de VNNI en el
-     árbol.
-   - Objetivo: acelerar Q4_K/Q6_K en prefill y decode.
-   - Validar contra llama.cpp/ggml, que sí usa caminos x86 optimizados.
+4. **Auditar y corregir los kernels AVX-512/VNNI existentes.**
+   - La plataforma ya se detecta como `x86v4vnni`; no basta con “activar VNNI”.
+   - Comparar codegen/camino Q4_K/Q6_K contra ggml/llama.cpp en GEMM corto.
+   - Objetivo: explicar por qué con uso de CPU similar Magnitude queda ~20-40%
+     por debajo en prefill largo y más en prompts cortos.
 
 5. **Crear/afinar kernels GEMM específicos de prefill.**
    - El decode actual es competitivo, pero prefill solo llega a ~99 tok/s frente
@@ -83,8 +143,8 @@ Lectura:
      cache L2/L3.
 
 6. **Optimizar paralelismo CPU efectivo.**
-   - Ya usa ~5.6 cores; estudiar sincronización, pinning y partición por columnas
-     o bloques.
+   - Decode usa ~5.6 cores; prefill largo usa ~6.9 cores. Estudiar sincronización,
+     pinning y partición por columnas o bloques.
    - Medir 4/6/8 threads; no asumir que más threads siempre gana por bandwidth.
 
 ### P2 — decode y memoria

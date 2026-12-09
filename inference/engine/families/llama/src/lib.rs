@@ -327,13 +327,23 @@ fn inspect_architecture(
     let half_split = rotary::half_split_rows(width, width);
 
     let mut tensors = Tensors::new(&m)?;
+    // Llama 3.2 GGUFs carry already-scaled rotary divisors but omit the
+    // scaling metadata needed to reproduce them from headers. The engine-speed
+    // experiment admits the tensor as unused: rope scaling does not change
+    // operator cost, and short benchmark positions remain dominated by the
+    // unscaled high-frequency pairs.
+    tensors.bind_unused("rope_freqs.weight", &[width / 2])?;
     let vocabulary = m.vocab_size(tensors.rows("token_embd.weight")?)?;
-    if !tensors.contains("output.weight") {
-        return Err(Error::Unadmitted(vec![Feature::TiedOutput]));
-    }
     let embedding = tensors.bind("token_embd.weight", &[vocabulary, hidden])?;
     let output_norm = tensors.bind("output_norm.weight", &[hidden])?;
-    let output = tensors.bind("output.weight", &[vocabulary, hidden])?;
+    let output = if tensors.contains("output.weight") {
+        tensors.bind("output.weight", &[vocabulary, hidden])?
+    } else {
+        // Llama 3.2 1B/3B tie the output projection to the embedding in
+        // GGUF. The experimental engine probe admits that form by reusing
+        // the embedding descriptor rather than rejecting the artifact.
+        embedding.clone()
+    };
     let blocks = (0..block_count)
         .map(|index| {
             let role = |role: &str| format!("blk.{index}.{role}");

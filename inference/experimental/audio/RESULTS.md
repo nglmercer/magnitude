@@ -1,4 +1,4 @@
-# Experimental sub-1B audio results
+# Experimental audio results
 
 This branch is an experiment, not a production audio implementation. The
 measurements separate three things explicitly:
@@ -81,6 +81,46 @@ realtime on CPU when the models are already loaded. Process startup dominates
 cold CLI use; the cold-process harness measured 9.229 s end-to-end for the same
 pipeline (`evidence/cli-loop-benchmark.json`).
 
+
+## LFM3-Audio unified realtime model
+
+The second round tested the modern LiquidAI LFM3-Audio-2B GGUF checkpoint as a
+single model with ASR, TTS and realtime websocket streaming. This is not a
+sub-1B model; it is included because it is the current compact unified-audio
+reference requested for comparison. The decoder was Q4_K_M (about 1.1 GiB) and
+the mmproj was Q4_K_M (about 165 MiB). Evidence:
+`evidence/lfm3-realtime-benchmark.json`,
+`evidence/lfm3-audio-model-inventory.json`,
+`evidence/lfm3-audio-mmproj-inventory.json` and
+`evidence/lfm3-conversation-output.wav`.
+
+The input was a 3.328 s spoken question synthesized locally: "What happened on
+July twenty-first, nineteen sixty-nine?" Chunks of 100 ms were streamed at real
+input pace through llama.cpp `/v1/realtime`; this is true incremental audio
+input, not the chunked whole-file Qwen3 fallback.
+
+| Metric | Result |
+| --- | ---: |
+| First live transcription delta | 1.279 s after stream start |
+| Final transcription | 0.467 s after input ended |
+| Transcription result | correct: "What happened on July 21st, 1969?" |
+| First conversation text | 0.285 s after input ended |
+| First conversation audio | 0.707 s after input ended |
+| Output duration | 7.12 s at 24 kHz PCM16 |
+| Output generation factor | 0.659x realtime on this 8-core CPU |
+| Total response completion | 10.804 s after response creation |
+
+The text response was semantically correct:
+
+> On July 21, 1969, Neil Armstrong and Buzz Aldrin made the first human steps on the Moon during the Apollo 11 mission, while Michael Collins orbited it.
+
+A separate Qwen3-ASR transcription of the generated WAV confirmed intelligible
+speech for the answer. This is a positive realtime-architecture result: causal
+audio input, streaming output audio and unified ASR/TTS all work in the modern
+artifact. On this CPU it is near-realtime rather than faster-than-realtime;
+the smaller split Qwen3-ASR + tiny-voca pipeline remains much faster, but it
+is utterance-based rather than truly streaming.
+
 ## Chunked ASR fallback
 
 Qwen3-ASR's `qwen3a` projector is not an incremental streaming encoder in
@@ -129,13 +169,18 @@ viable sub-1B CPU TTS candidates measured here.
    are small enough, but their generation processes and vocoders live outside
    the current text decoder output model. A real implementation needs explicit
    output modalities and codec/audio artifact ownership.
-5. **True realtime is still unresolved.** The measured loop is low-latency but
-   utterance-based. Chunking is a degraded fallback; incremental ASR requires
-   streaming encoder state, not repeated independent requests.
-6. **Model selection matters more than parameter count alone.** Qwen3-TTS is
-   nominally sub-1B but impractical here; tiny-voca/Soprano/Pocket are much
-   smaller and faster. For a first native Magnitude TTS target, tiny-voca or
-   Soprano are better experimental candidates than Qwen3-TTS.
+5. **True realtime is proven externally but not implemented natively.** LFM3-Audio
+   demonstrates causal streaming ASR and speech output through llama.cpp, with
+   first output audio about 0.7 s after the spoken input ends. Magnitude still
+   lacks the native incremental encoder state, codec-token output path and
+   websocket/client API needed to reproduce it.
+6. **Model selection is a latency/quality trade-off.** Qwen3-TTS is nominally
+   sub-1B but impractical here; tiny-voca/Soprano/Pocket are much smaller and
+   faster. LFM3-Audio is larger than the original sub-1B target but is the only
+   tested artifact that unifies incremental ASR, semantic voice chat and TTS.
+   For a first native Magnitude TTS target, tiny-voca or Soprano remain better
+   speed candidates; LFM3-Audio is the better architecture reference for true
+   realtime any-to-any audio.
 
 ## Reproduction entry points
 
@@ -145,5 +190,6 @@ viable sub-1B CPU TTS candidates measured here.
 - `bench_audio.py` measures cold-process ASR plus TTS loops.
 - `server_loop_bench.py` measures persistent-server speech-in/speech-out loops.
 - `chunked_asr_bench.py` measures the non-incremental chunked ASR fallback.
+- `realtime_lfm3_bench.py` measures true websocket streaming ASR and speech-in/speech-out conversation with LFM3-Audio.
 - `engine/families/llama/examples/qwen3vl_inspect.rs` validates experimental
   Magnitude recognition of the Qwen3-ASR decoder backbone.

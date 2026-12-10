@@ -7,11 +7,11 @@ measurements separate three things explicitly:
   implemented in this repository.
 - **Reference execution**: the same GGUF artifacts run through upstream
   llama.cpp to establish whether the model artifacts and pipeline are viable.
-- **Not implemented yet**: native audio encoder/projector execution, audio input
-  spans in the numerical engine input, codec-token output ownership, TypeScript
-  client/web surfaces and true incremental realtime ASR. The server chat schema
-  now parses OpenAI-style `input_audio` parts, but no model definition can
-  consume audio yet, so audio requests still fail explicitly before execution.
+- **Not implemented yet**: native audio encoder/projector execution, codec-token
+  output ownership, TypeScript client/web surfaces and true incremental
+  realtime ASR. The server chat schema parses OpenAI-style `input_audio` parts
+  and Qwen3-ASR now has structural binding/input expansion, but audio requests
+  still fail explicitly at execution because the encoder does not run yet.
 
 The reference runtime is llama.cpp because Magnitude did not have any audio
 execution path before this branch. These results prove the artifacts and end-to-end pipeline can work on CPU; they do not claim those llama.cpp measurements
@@ -25,8 +25,10 @@ are Magnitude inference results.
 | Qwen3-ASR log-mel host preprocessing | Implemented in dependency-free Rust and Python references | `evidence/qwen3a-mel-rust-benchmark.json`, `evidence/qwen3a-mel-python-benchmark.json` |
 | GGUF audio tensor inventory | Implemented | `inspect_audio_gguf.py` and `evidence/*inventory.json` |
 | Speech-in/speech-out reference harness | Implemented for CLI processes and persistent servers | `bench_audio.py`, `server_loop_bench.py`, `chunked_asr_bench.py` |
-| Qwen3a WAV/log-mel artifact preprocessing | Integrated in `magnitude-artifacts` as bounded immutable `PreparedMedia` tensors (`audio_features`, `audio_window_lengths`, `audio_clip_windows`) | `cargo test -p magnitude-artifacts audio:: --lib`: 6 passed |
-| Audio chat/API input surface | `AudioInput` parts render through chat input, OpenAI-style `input_audio` WAV parts decode in serving, and host preparation rejects them explicitly until an audio definition exists | `cargo check -p magnitude-artifacts -p magnitude-chat -p magnitude-engine -p magnitude-serving` |
+| Qwen3a WAV/log-mel artifact preprocessing | Integrated in `magnitude-artifacts` as bounded immutable `PreparedMedia` tensors (`audio_features`, `audio_window_lengths`, `audio_clip_windows`) | `cargo test -p magnitude-artifacts audio:: --lib`: 7 passed |
+| Audio chat/API input surface | `AudioInput` parts render through chat input and OpenAI-style `input_audio` WAV parts decode in serving | `cargo check -p magnitude-artifacts -p magnitude-chat -p magnitude-engine -p magnitude-serving` |
+| Qwen3a audio contract and GGUF binding | `ModelDefinition.audio` describes the conv2d/transformer/projector tower; strict real-header binding consumes all 302 `clip.audio` tensors | `evidence/magnitude-qwen3a-binding.txt`: 18 blocks, hidden 896, output 1024 |
+| Qwen3a audio input adapter | `<|audio_start|><|audio_pad|><|audio_end|>` expands by the convolution output-row geometry into causal non-language spans with per-clip prepared features | `evidence/magnitude-qwen3a-audio-input.txt`, `evidence/magnitude-qwen3a-audio-input-multi.txt`: 332 frames -> 43 rows; repeated clips deduplicate and 1664 frames -> `[800, 800, 64]` windows |
 
 The Rust preprocessor produced the same normalized feature statistics as the
 Python reference on the 5 s test clip: minimum about -0.523785, maximum about
@@ -42,8 +44,7 @@ pipeline bottleneck.
 
 ## Native input-surface increment
 
-The first production-shaped slice of the ChatGPT plan is now present, but it is
-intentionally inactive until a family declares an audio component:
+The first production-shaped slice of the ChatGPT plan is present:
 
 - `magnitude-artifacts` owns qwen3a-compatible host preprocessing: RIFF/WAVE
   PCM16 decode (mono or stereo downmix), deterministic linear resampling to
@@ -57,14 +58,39 @@ intentionally inactive until a family declares an audio component:
   OpenAI-style `{type:"input_audio", input_audio:{data,format:"wav"}}` parts
   with a 16 MiB decoded-input ceiling. Compressed formats are rejected
   explicitly.
-- Host preparation has an audio processor slot and media ordering. Because no
-  `ModelDefinition` audio component exists yet, that slot remains empty and
-  audio cannot be silently reinterpreted as text or image input.
+- Host preparation has an audio processor slot and media ordering. A definition
+  with an audio component instantiates that processor; a definition without one
+  still rejects audio explicitly rather than silently reinterpreting it.
 
-The next implementation cut is the structural one this increment exposes:
-`ModelDefinition.audio`, qwen3a projector binding (`clip.audio.*`), a
-`<|audio_start|><|audio_pad|><|audio_end|>` family input adapter, and then the
-conv2d/transformer/projector encoder execution itself.
+## Native structural audio increment
+
+The second production-shaped slice is now present and validated against the
+real `ggml-org/Qwen3-ASR-0.6B-GGUF` headers (header-only inspection; weight
+payloads are not needed for strict inventory validation):
+
+- `ModelDefinition.audio` is a serialized optional numerical component beside
+  `vision`, and `PreparedModelInput` now closes per-clip audio inputs under
+  the same span-identity ownership discipline as images. Every span must
+  resolve to exactly one vision or audio entry.
+- The qwen3a binding validates `clip.audio.projector_type=qwen3a`, metadata
+  geometry and every tensor shape strictly. On the real artifact it binds an
+  18-block encoder of width 896, 14 attention heads, three stride-2 convolutions
+  with 480 channels, a `[1500, 896]` repeated-per-chunk position table and a
+  two-layer projector to the decoder width 1024.
+- The qwen3a adapter expands `<|audio_start|><|audio_pad|><|audio_end|>` using
+  the exact convolution geometry. On `evidence/question-input.wav` (332 mel
+  frames) it produces 43 audio rows, span `2..45`, one prepared audio entry and
+  47 total input rows. A three-clip run validates global mel-major splitting,
+  long-window geometry and content deduplication: two identical 332-frame clips
+  are one entry behind two spans, while a 1664-frame clip becomes windows
+  `[800, 800, 64]` and 216 rows (`evidence/magnitude-qwen3a-audio-input-multi.txt`).
+- Execution remains explicitly incomplete: when an audio span reaches the
+  worker, it fails with `audio encoder execution is not implemented yet` rather
+  than substituting placeholder-token embeddings.
+
+The next implementation cut is the numerical encoder itself: conv2d stem,
+per-chunk positional table use, 18 transformer blocks, output norm/projector,
+and conditioning-overlay ownership equivalent to the vision path.
 
 ## Artifact inventory
 
@@ -303,4 +329,7 @@ viable sub-1B CPU TTS candidates measured here.
 - `lfm25_server_bench.py` measures the custom LFM2.5 liquid-audio server.
 - `cascade_voice_bench.py` measures semantic ASR -> LLM -> TTS voice-chat cascades.
 - `engine/families/llama/examples/qwen3vl_inspect.rs` validates experimental
-  Magnitude recognition of the Qwen3-ASR decoder backbone.
+  Magnitude recognition of the Qwen3-ASR decoder backbone and strict audio
+  binding when given the mmproj header.
+- `engine/families/llama/examples/qwen3a_audio_input.rs` validates real WAV
+  preprocessing plus `<|audio_start|><|audio_pad|><|audio_end|>` input expansion.

@@ -2217,10 +2217,14 @@ impl<E: ShardedExecutorOps> Driven for ShardedExecutionOwner<E> {
                 && !req.encoded_vision.contains_key(&span.identity)
             {
                 let Some(prepared) = req.input.vision().get(&span.identity) else {
-                    vision_err = Some(format!(
-                        "missing prepared vision input for span identity '{}'",
-                        span.identity
-                    ));
+                    vision_err = Some(if req.input.audio().contains_key(&span.identity) {
+                        "audio encoder execution is not implemented yet".into()
+                    } else {
+                        format!(
+                            "missing prepared vision input for span identity '{}'",
+                            span.identity
+                        )
+                    });
                     break;
                 };
                 match executor.encode_vision(prepared) {
@@ -4054,6 +4058,7 @@ mod tests {
             tokens.len(),
             vec![0, 1, 2, 3],
             vision_map,
+            std::collections::BTreeMap::new(),
         )
         .unwrap();
 
@@ -4217,6 +4222,7 @@ mod tests {
                 continuation,
                 source_boundaries.clone(),
                 vision_map,
+                std::collections::BTreeMap::new(),
             )
             .unwrap();
             let seed = GenerationSeed::with_coordinates(

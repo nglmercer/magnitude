@@ -11,8 +11,10 @@
 //! layout; import permutes them into the engine's half-split (NEOX) pairs, so
 //! the definition's rotary is a plain frequency table.
 
+mod audio;
 mod family;
 
+pub use audio::describe_audio_projector;
 pub use family::{LlamaFamily, Qwen3VlFamily};
 
 use magnitude_artifacts::{
@@ -503,6 +505,13 @@ fn inspect_architecture(
         .collect::<Result<Vec<_>, Error>>()?;
     m.finish()?;
     tensors.finish()?;
+    let audio = if qwen3vl {
+        projector
+            .map(|projector| describe_audio_projector(projector, hidden))
+            .transpose()?
+    } else {
+        None
+    };
 
     let definition = ModelDefinition {
         family: FamilyId(architecture_id.into()),
@@ -532,6 +541,7 @@ fn inspect_architecture(
         },
         head: None,
         vision: None,
+        audio,
         draft: None,
     };
     definition.validate().map_err(Error::Definition)?;

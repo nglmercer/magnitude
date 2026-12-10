@@ -122,7 +122,7 @@ impl AudioProcessor {
         if encoded_audios.is_empty() || encoded_audios.len() > MAX_AUDIOS_PER_REQUEST {
             return Err("audio count is outside processor limits".into());
         }
-        let mut features = Vec::new();
+        let mut clips = Vec::with_capacity(encoded_audios.len());
         let mut window_lengths = Vec::new();
         let mut clip_windows = Vec::new();
         let mut total_frames = 0usize;
@@ -141,7 +141,7 @@ impl AudioProcessor {
                 .ok_or("prepared audio features exceed capacity")?;
             let clip = Qwen3aLogMel::new(self.config).compute(&samples)?;
             debug_assert_eq!(clip.len(), frames * self.config.mel_bins * 4);
-            features.extend_from_slice(&clip);
+            clips.push((frames, clip));
             let mut left = frames;
             let mut windows = 0usize;
             while left > 0 {
@@ -152,6 +152,18 @@ impl AudioProcessor {
             }
             window_count += windows;
             clip_windows.extend_from_slice(&(windows as i64).to_le_bytes());
+        }
+        let mut features = vec![0; total_frames * self.config.mel_bins * 4];
+        let mut first_frame = 0usize;
+        for (frames, clip) in clips {
+            for mel in 0..self.config.mel_bins {
+                let source = mel * frames * 4;
+                let target = (mel * total_frames + first_frame) * 4;
+                let bytes = frames * 4;
+                features[target..target + bytes]
+                    .copy_from_slice(&clip[source..source + bytes]);
+            }
+            first_frame += frames;
         }
         PreparedMedia::new(
             self.identity.clone(),
@@ -519,6 +531,32 @@ mod tests {
         let second = i64::from_le_bytes(windows.data()[8..16].try_into().unwrap());
         assert_eq!((first, second), (800, 100));
         assert_eq!(tensor(&media, "audio_features").shape(), &[128, 900]);
+    }
+
+    #[test]
+    fn qwen3a_concatenates_clips_in_global_mel_major_order() {
+        let processor = AudioProcessor::qwen3a().unwrap();
+        let wav = wav_pcm16(16_000, 1, &sine(1, 16_000));
+        let single = processor.prepare(std::slice::from_ref(&wav)).unwrap();
+        let multi = processor.prepare(&[wav.clone(), wav]).unwrap();
+        let single = tensor(&single, "audio_features");
+        let multi = tensor(&multi, "audio_features");
+        assert_eq!(multi.shape(), &[128, 200]);
+        for mel in [0, 63, 127] {
+            let row_bytes = 100 * 4;
+            let expected = &single.data()[mel * row_bytes..(mel + 1) * row_bytes];
+            let first = mel * 200 * 4;
+            assert_eq!(
+                &multi.data()[first..first + row_bytes],
+                expected,
+                "first copy at mel {mel}"
+            );
+            assert_eq!(
+                &multi.data()[first + row_bytes..first + 2 * row_bytes],
+                expected,
+                "second copy at mel {mel}"
+            );
+        }
     }
 
     #[test]

@@ -1,0 +1,2 @@
+ok family=qwen3vl blocks=28 hidden=1024 vocab=151936 axes=3
+audio blocks=18 hidden=896 output_hidden=1024 mel=128 chunk=100 window=800 rows332=43

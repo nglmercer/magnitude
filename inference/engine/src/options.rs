@@ -975,7 +975,7 @@ impl InputModalities {
     pub fn of(family: &dyn ModelFamily, definition: &ModelDefinition) -> Self {
         Self {
             image: definition.vision.is_some() && family.media_placeholder(definition).is_some(),
-            audio: false,
+            audio: definition.audio.is_some() && family.audio_placeholder(definition).is_some(),
         }
     }
 }

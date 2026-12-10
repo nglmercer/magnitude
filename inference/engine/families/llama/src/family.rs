@@ -1,10 +1,11 @@
 //! The strict `llama` feature set as a registered model family.
 
 use crate::{inspect_components, inspect_qwen3vl_components, FAMILY_ID, QWEN3VL_ARCHITECTURE};
-use magnitude_artifacts::{gguf::Directory, PackageIdentity};
+use magnitude_artifacts::{BoundaryRule, gguf::Directory, PackageIdentity};
 use magnitude_family_common::TextInput;
 use magnitude_family_contracts::{
-    FamilyError, FamilyInputAdapter, MarkerTokens, ModelDefinition, ModelFamily,
+    AudioMarkers, FamilyError, FamilyInputAdapter, MarkerTokens, ModelDefinition, ModelFamily,
+    SequentialAudioInput,
 };
 
 pub struct LlamaFamily;
@@ -66,12 +67,31 @@ impl ModelFamily for Qwen3VlFamily {
     fn input_adapter(
         &self,
         definition: &ModelDefinition,
-        _markers: &dyn MarkerTokens,
+        markers: &dyn MarkerTokens,
     ) -> Result<FamilyInputAdapter, FamilyError> {
-        Ok(Box::new(TextInput::new(definition)))
+        if definition.audio.is_none() {
+            return Ok(Box::new(TextInput::new(definition)));
+        }
+        Ok(Box::new(SequentialAudioInput::new(
+            QWEN3VL_ARCHITECTURE,
+            AudioMarkers::new(
+                markers.marker("<|audio_start|>")?,
+                markers.marker("<|audio_pad|>")?,
+                markers.marker("<|audio_end|>")?,
+            )
+            .map_err(|error| FamilyError::invalid(error.to_string()))?,
+            BoundaryRule::Causal,
+        )))
     }
 
     fn media_placeholder(&self, _definition: &ModelDefinition) -> Option<&'static str> {
         None
+    }
+
+    fn audio_placeholder(&self, definition: &ModelDefinition) -> Option<&'static str> {
+        definition
+            .audio
+            .is_some()
+            .then_some("<|audio_start|><|audio_pad|><|audio_end|>")
     }
 }

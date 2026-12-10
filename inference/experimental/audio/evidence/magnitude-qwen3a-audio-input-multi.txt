@@ -1,0 +1,1 @@
+spans=3 audio_entries=2 tokens=310 [2..45 rows=43 windows=[332]] [47..90 rows=43 windows=[332]] [92..308 rows=216 windows=[800, 800, 64]]

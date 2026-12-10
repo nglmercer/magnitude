@@ -324,11 +324,7 @@ impl HostArtifacts {
             .inspect_cached()
             .map_err(|detail| ResolveError::Unsupported(UnsupportedModel::chat_template(detail)))?;
         let media = media_processor(&definition).map_err(unsupported)?;
-        // Host preprocessing is implemented for the qwen3a contract. No model
-        // definition exposes an audio component yet, so this stays disabled
-        // until family binding declares one; audio input then fails explicitly
-        // rather than being silently treated as text or image input.
-        let audio = None;
+        let audio = audio_processor(&definition).map_err(unsupported)?;
         let input_adapter = family
             .input_adapter(&definition, &TokenizerMarkers(&tokenizer))
             .map_err(|error| ResolveError::Unsupported(error.into()))?
@@ -557,6 +553,19 @@ fn media_processor(definition: &ModelDefinition) -> Result<Option<ImageProcessor
                 .image_processor_config()
                 .map_err(|error| error.to_string())?;
             ImageProcessor::new(config)
+        })
+        .transpose()
+}
+
+fn audio_processor(definition: &ModelDefinition) -> Result<Option<AudioProcessor>, String> {
+    definition
+        .audio
+        .as_ref()
+        .map(|audio| {
+            let config = audio
+                .audio_processor_config()
+                .map_err(|error| error.to_string())?;
+            AudioProcessor::new(config)
         })
         .transpose()
 }

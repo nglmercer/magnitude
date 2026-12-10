@@ -7,11 +7,12 @@ measurements separate three things explicitly:
   implemented in this repository.
 - **Reference execution**: the same GGUF artifacts run through upstream
   llama.cpp to establish whether the model artifacts and pipeline are viable.
-- **Not implemented yet**: native audio encoder/projector execution, codec-token
-  output ownership, TypeScript client/web surfaces and true incremental
-  realtime ASR. The server chat schema parses OpenAI-style `input_audio` parts
-  and Qwen3-ASR now has structural binding/input expansion, but audio requests
-  still fail explicitly at execution because the encoder does not run yet.
+- **Experimental host execution**: the qwen3a audio tower now runs numerically
+  on the host CPU in Magnitude and its decoder-width output rows are injected
+  as conditioning overlays. This is implementation evidence, not the final
+  native Seismic executor architecture.
+- **Not implemented yet**: codec-token output ownership, engine/client vocoder
+  execution, web surfaces and true incremental realtime ASR.
 
 The reference runtime is llama.cpp because Magnitude did not have any audio
 execution path before this branch. These results prove the artifacts and end-to-end pipeline can work on CPU; they do not claim those llama.cpp measurements
@@ -26,7 +27,7 @@ are Magnitude inference results.
 | GGUF audio tensor inventory | Implemented | `inspect_audio_gguf.py` and `evidence/*inventory.json` |
 | Speech-in/speech-out reference harness | Implemented for CLI processes and persistent servers | `bench_audio.py`, `server_loop_bench.py`, `chunked_asr_bench.py` |
 | Qwen3a WAV/log-mel artifact preprocessing | Integrated in `magnitude-artifacts` as bounded immutable `PreparedMedia` tensors (`audio_features`, `audio_window_lengths`, `audio_clip_windows`) | `cargo test -p magnitude-artifacts audio:: --lib`: 7 passed |
-| Audio chat/API input surface | `AudioInput` parts render through chat input and OpenAI-style `input_audio` WAV parts decode in serving | `cargo check -p magnitude-artifacts -p magnitude-chat -p magnitude-engine -p magnitude-serving` |
+| Audio chat/API input surface | `AudioInput` parts render through chat input, OpenAI-style `input_audio` WAV parts decode in serving, and TypeScript clients carry `AudioPart` | `cargo check -p magnitude-artifacts -p magnitude-chat -p magnitude-engine -p magnitude-serving`; `packages/ai`: `bun run typecheck` passed |
 | Qwen3a audio contract and GGUF binding | `ModelDefinition.audio` describes the conv2d/transformer/projector tower; strict real-header binding consumes all 302 `clip.audio` tensors | `evidence/magnitude-qwen3a-binding.txt`: 18 blocks, hidden 896, output 1024 |
 | Qwen3a audio input adapter | `<|audio_start|><|audio_pad|><|audio_end|>` expands by the convolution output-row geometry into causal non-language spans with per-clip prepared features | `evidence/magnitude-qwen3a-audio-input.txt`, `evidence/magnitude-qwen3a-audio-input-multi.txt`: 332 frames -> 43 rows; repeated clips deduplicate and 1664 frames -> `[800, 800, 64]` windows |
 
@@ -84,13 +85,106 @@ payloads are not needed for strict inventory validation):
   long-window geometry and content deduplication: two identical 332-frame clips
   are one entry behind two spans, while a 1664-frame clip becomes windows
   `[800, 800, 64]` and 216 rows (`evidence/magnitude-qwen3a-audio-input-multi.txt`).
-- Execution remains explicitly incomplete: when an audio span reaches the
-  worker, it fails with `audio encoder execution is not implemented yet` rather
-  than substituting placeholder-token embeddings.
+## Experimental executable-ASR increment
 
-The next implementation cut is the numerical encoder itself: conv2d stem,
-per-chunk positional table use, 18 transformer blocks, output norm/projector,
-and conditioning-overlay ownership equivalent to the vision path.
+The third slice makes qwen3a numerically executable inside Magnitude while
+keeping the experiment's ownership boundaries explicit:
+
+- `magnitude-engine` owns an experimental host CPU `Qwen3aCpuEncoder`. It
+  decodes the real GGUF dtypes (`F32`, `F16`, `BF16` and `Q8_0` used by this
+  artifact), executes the three stride-2 convolution/GELU stages, repeats the
+  position table per 100-frame chunk, runs all 18 non-causal transformer blocks,
+  output norm and two-layer projector, and emits `[rows, 1024]` F32 decoder
+  features. This is deliberately host/CPU execution: it proves the model and
+  integration numerically, but it is not a claim about production native
+  executor architecture or performance.
+- Input preparation remains immutable. `PreparedAudioInput` gains optional
+  validated host-encoded decoder features with exact `[rows, hidden]` geometry;
+  unsupported or malformed data fails preparation rather than silently
+  changing semantics. `HostArtifacts` encodes audio media after input expansion,
+  reusing the adapter's span geometry.
+- The worker accepts audio spans through the same conditioning-overlay slice
+  mechanics as vision. Only host-encoded F32 row bytes are admitted; a missing
+  host encoding is an explicit execution error.
+- TypeScript clients now carry `AudioPart` (`audio/wav` base64) through user
+  and tool-result message schemas and encode it as OpenAI-style
+  `input_audio`/`wav` content parts.
+
+Encoder evidence on `evidence/question-input.wav` (3.32 s, 332 mel frames):
+
+| Measurement | Result |
+| --- | ---: |
+| Host mmproj weight load | 0.950 s |
+| Host encoder execution | 0.536 s |
+| Encoder output rows | 43 rows x 1024 hidden |
+| Independent NumPy comparison, max abs | 2.3841858e-07 |
+| Independent NumPy comparison, mean abs | 2.7467021e-08 |
+| Independent NumPy comparison, relative RMS | 1.9707420e-06 |
+
+The comparison uses the exact same preprocessed feature input and writes raw
+encoder rows from both implementations. Its fingerprints are in
+`evidence/magnitude-qwen3a-cpu-encoder.txt` and
+`evidence/magnitude-qwen3a-cpu-encoder-comparison.txt`; the independent
+implementation is `qwen3a_numpy_reference.py`. Parallel weight decoding plus
+AVX2/FMA row-block matrix multiplication brought the 3.32 s clip's encoder
+execution to 0.536 s on the same 8-core CPU (about 6.2x realtime before
+decoder work). It is experimental proof, not a production kernel.
+
+## First Magnitude end-to-end ASR result
+
+`magnitude-engine` served the real Qwen3-ASR decoder plus mmproj locally and
+answered an OpenAI `input_audio` chat request for
+`evidence/question-input.wav`. This is the first complete native Magnitude
+speech-input result on this branch; the raw response is
+`evidence/magnitude-qwen3asr-end-to-end.json`.
+
+| Field | Result |
+| --- | --- |
+| Transcript content | `What happened on July twenty-first, nineteen sixty-nine?` |
+| Detected-language reasoning | `language English` |
+| Finish | stop |
+| Prompt rows | 58 |
+| Output tokens | 15 |
+| Numerical prompt forward | 317.118 ms (182.9 rows/s) |
+| Decoder generation | 782.767 ms for 15 tokens (17.89 tokens/s) |
+| Request wall time in the unoptimized debug server | 23.362 s |
+
+The transcript is correct. The debug-build wall time is dominated by the
+unoptimized host encoder before the first token (`time_to_first_token_ms`
+22.525 s); the decoder itself is fast. Parallel loading plus AVX2/FMA reduced
+the debug request wall time from the first correct 53.565 s measurement to
+23.362 s. In the optimized standalone encoder harness the same encoder work is
+0.536 s, so end-to-end audio latency in a release-shaped build is expected to be
+substantially lower, but this branch does not claim a measured release
+end-to-end latency yet.
+
+Making the first request work exposed and fixed two real system
+issues: `qwen2` GGUF tokenizer profiles were unsupported, and cross-process input
+revalidation reconstructed audio entries without their host-encoded decoder
+features. Both fixes are part of this branch.
+
+## Multi-window end-to-end validation
+
+The same server transcribed a locally generated 16.64 s WAV made by repeating
+`question-input.wav` five times. The input adapter split it into windows
+`[800, 800, 64]` and 216 decoder rows, and the response repeated the correct
+sentence five times in order. The raw response is
+`evidence/magnitude-qwen3asr-end-to-end-long.json`; the optimized standalone
+encoder evidence is `evidence/magnitude-qwen3a-cpu-encoder-long.txt`.
+
+| Measurement | Result |
+| --- | ---: |
+| Audio duration / mel frames | 16.64 s / 1664 frames |
+| Encoder output rows | 216 rows x 1024 hidden |
+| Standalone optimized encoder execution | 2.820 s (about 5.9x realtime before decoder work) |
+| Numerical prompt forward | 1315.152 ms (175.6 rows/s) |
+| Decoder generation | 4536.423 ms for 59 tokens (12.79 tokens/s) |
+| Debug-server request wall time | 116.912 s |
+
+This validates multi-window concatenation, per-window causal attention and the
+position-table reuse geometry against a real decoder. The long debug-server wall
+time remains a debug-build host-encoder artifact, not a release performance
+claim.
 
 ## Artifact inventory
 

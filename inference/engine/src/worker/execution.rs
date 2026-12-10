@@ -2216,26 +2216,32 @@ impl<E: ShardedExecutorOps> Driven for ShardedExecutionOwner<E> {
                 && span.end > seq_pos
                 && !req.encoded_vision.contains_key(&span.identity)
             {
-                let Some(prepared) = req.input.vision().get(&span.identity) else {
-                    vision_err = Some(if req.input.audio().contains_key(&span.identity) {
-                        "audio encoder execution is not implemented yet".into()
-                    } else {
-                        format!(
-                            "missing prepared vision input for span identity '{}'",
-                            span.identity
-                        )
-                    });
-                    break;
-                };
-                match executor.encode_vision(prepared) {
-                    Ok(bytes) => {
-                        req.encoded_vision
-                            .insert(span.identity.clone(), Arc::new(bytes));
+                if let Some(prepared) = req.input.vision().get(&span.identity) {
+                    match executor.encode_vision(prepared) {
+                        Ok(bytes) => {
+                            req.encoded_vision
+                                .insert(span.identity.clone(), Arc::new(bytes));
+                        }
+                        Err(err) => {
+                            vision_err = Some(err);
+                            break;
+                        }
                     }
-                    Err(err) => {
-                        vision_err = Some(err);
+                } else if let Some(prepared) = req.input.audio().get(&span.identity) {
+                    let Some(features) = prepared.decoder_features() else {
+                        vision_err = Some("audio input has no host-encoded decoder features".into());
                         break;
-                    }
+                    };
+                    req.encoded_vision.insert(
+                        span.identity.clone(),
+                        Arc::new(features.data().to_vec()),
+                    );
+                } else {
+                    vision_err = Some(format!(
+                        "missing prepared media input for span identity '{}'",
+                        span.identity
+                    ));
+                    break;
                 }
             }
         }

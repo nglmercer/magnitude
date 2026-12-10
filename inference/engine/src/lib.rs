@@ -10,6 +10,8 @@
     )
 )]
 
+pub mod audio_encoder;
+
 pub mod assessment;
 pub mod census;
 pub mod chat;

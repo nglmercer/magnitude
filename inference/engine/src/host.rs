@@ -6,6 +6,7 @@
 //! encodes. They never open a device.
 
 use crate::error::{ArtifactError, RequestError, ResolveError, UnsupportedModel, UnsupportedReason};
+use crate::audio_encoder::Qwen3aCpuEncoder;
 use crate::families;
 use crate::options::InputModalities;
 use magnitude_artifacts::{
@@ -20,7 +21,7 @@ use magnitude_chat::{
 use magnitude_executor::{image_cell_limit, MAX_IMAGE_CELLS};
 use magnitude_family_contracts::{
     FamilyError, MarkerTokens, ModelDefinition, ModelFamily, ModelInputAdapter,
-    PreparedModelInput, TokenPlan,
+    InputPreparationError, PreparedModelInput, TokenPlan,
 };
 use std::{fmt, path::{Path, PathBuf}, sync::Arc};
 
@@ -48,6 +49,7 @@ pub struct HostArtifacts {
     inspection: TemplateInspection,
     media: Option<ImageProcessor>,
     audio: Option<AudioProcessor>,
+    audio_encoder: Option<Arc<Qwen3aCpuEncoder>>,
     input_adapter: Arc<dyn ModelInputAdapter + Send + Sync>,
 }
 
@@ -325,6 +327,15 @@ impl HostArtifacts {
             .map_err(|detail| ResolveError::Unsupported(UnsupportedModel::chat_template(detail)))?;
         let media = media_processor(&definition).map_err(unsupported)?;
         let audio = audio_processor(&definition).map_err(unsupported)?;
+        let audio_encoder = match (&definition.audio, package.projector()) {
+            (Some(description), Some(projector)) => Some(Arc::new(
+                Qwen3aCpuEncoder::load(projector, description).map_err(unsupported)?,
+            )),
+            (Some(_), None) => {
+                return Err(unsupported("audio model has no projector artifact".into()));
+            }
+            (None, _) => None,
+        };
         let input_adapter = family
             .input_adapter(&definition, &TokenizerMarkers(&tokenizer))
             .map_err(|error| ResolveError::Unsupported(error.into()))?
@@ -363,6 +374,7 @@ impl HostArtifacts {
             inspection,
             media,
             audio,
+            audio_encoder,
             input_adapter,
         })
     }
@@ -527,8 +539,39 @@ impl HostArtifacts {
                 .collect::<Vec<_>>();
             media.push(processor.prepare(&encoded).map_err(invalid)?);
         }
-        self.input_adapter
+        let prepared = self
+            .input_adapter
             .prepare(definition, token_plan, &media)
+            .map_err(|error| invalid(error.to_string()))?;
+        let Some(encoder) = &self.audio_encoder else {
+            return Ok(prepared);
+        };
+        prepared
+            .map_audio(|_, input| {
+                let frames = input.features().shape()[1];
+                let samples = input
+                    .features()
+                    .data()
+                    .chunks_exact(4)
+                    .map(|bytes| f32::from_le_bytes(bytes.try_into().expect("f32 chunk")))
+                    .collect::<Vec<_>>();
+                let rows = encoder
+                    .encode(&samples, frames, input.window_lengths())
+                    .map_err(|_error| InputPreparationError::AudioGeometry)?;
+                let bytes = rows
+                    .iter()
+                    .flat_map(|value| value.to_le_bytes())
+                    .collect::<Vec<_>>();
+                let tensor = magnitude_artifacts::media::PreparedTensor::new(
+                    "audio_decoder_features".into(),
+                    magnitude_artifacts::media::DType::F32,
+                    vec![input.output_rows(definition).map_err(|_| InputPreparationError::AudioGeometry)?,
+                         definition.audio.as_ref().expect("audio definition").output_hidden as usize],
+                    bytes,
+                )
+                .map_err(|_| InputPreparationError::AudioGeometry)?;
+                input.with_decoder_features(definition, tensor)
+            })
             .map_err(|error| invalid(error.to_string()))
     }
 }

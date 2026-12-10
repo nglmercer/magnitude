@@ -1,0 +1,4 @@
+Exact-input numerical comparison against qwen3a_numpy_reference.py:
+max_abs 2.384185791015625e-07
+mean_abs 2.7467020657923058e-08
+rel_rms 1.970742005141801e-06

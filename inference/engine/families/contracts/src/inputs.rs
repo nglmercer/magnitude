@@ -225,6 +225,11 @@ impl PreparedVisionInput {
 pub struct PreparedAudioInput {
     features: PreparedTensor,
     window_lengths: Vec<usize>,
+    /// Experimental host-encoded decoder-width rows. Native execution does
+    /// not require them; when present they are the same numerical output the
+    /// audio tower would produce for `features`.
+    #[serde(default)]
+    decoder_features: Option<PreparedTensor>,
 }
 
 impl PreparedAudioInput {
@@ -264,6 +269,7 @@ impl PreparedAudioInput {
         let input = Self {
             features,
             window_lengths,
+            decoder_features: None,
         };
         input.output_rows(definition)?;
         Ok(input)
@@ -275,6 +281,38 @@ impl PreparedAudioInput {
 
     pub fn window_lengths(&self) -> &[usize] {
         &self.window_lengths
+    }
+
+    /// Attach host-encoded decoder-width rows to this clip.
+    pub fn with_decoder_features(
+        mut self,
+        definition: &ModelDefinition,
+        decoder_features: PreparedTensor,
+    ) -> Result<Self, InputPreparationError> {
+        let audio = definition
+            .audio
+            .as_ref()
+            .ok_or(InputPreparationError::UnsupportedMedia)?;
+        let rows = self.output_rows(definition)?;
+        let hidden = usize::try_from(audio.output_hidden)
+            .map_err(|_| InputPreparationError::AudioGeometry)?;
+        if decoder_features.dtype() != DType::F32
+            || decoder_features.shape() != [rows, hidden]
+            || decoder_features
+                .data()
+                .chunks_exact(4)
+                .any(|bytes| !f32::from_le_bytes(bytes.try_into().expect("f32 chunk")).is_finite())
+        {
+            return Err(InputPreparationError::AudioGeometry);
+        }
+        self.decoder_features = Some(decoder_features);
+        Ok(self)
+    }
+
+    /// Host-encoded decoder-width rows, when the experimental host encoder
+    /// produced them during preparation.
+    pub fn decoder_features(&self) -> Option<&PreparedTensor> {
+        self.decoder_features.as_ref()
     }
 
     /// Decoder input rows this clip's encoder output occupies. Windows are
@@ -475,6 +513,20 @@ impl PreparedModelInput {
     }
 
     /// The distinct audio clips, keyed by the identity their spans name.
+
+    /// Transform each distinct audio entry, preserving span identities.
+    pub fn map_audio(
+        mut self,
+        mut transform: impl FnMut(&str, PreparedAudioInput) -> Result<PreparedAudioInput, InputPreparationError>,
+    ) -> Result<Self, InputPreparationError> {
+        let keys: Vec<String> = self.audio.keys().cloned().collect();
+        for key in keys {
+            let value = self.audio.remove(&key).expect("key collected from map");
+            self.audio.insert(key.clone(), transform(&key, value)?);
+        }
+        Ok(self)
+    }
+
     pub fn audio(&self) -> &BTreeMap<String, PreparedAudioInput> {
         &self.audio
     }
@@ -520,8 +572,13 @@ impl PreparedModelInput {
             .audio
             .into_iter()
             .map(|(identity, clip)| {
-                PreparedAudioInput::new(definition, clip.features, clip.window_lengths)
-                    .map(|clip| (identity, clip))
+                let decoder_features = clip.decoder_features;
+                let clip = PreparedAudioInput::new(definition, clip.features, clip.window_lengths)?;
+                let clip = match decoder_features {
+                    Some(features) => clip.with_decoder_features(definition, features)?,
+                    None => clip,
+                };
+                Ok((identity, clip))
             })
             .collect::<Result<_, InputPreparationError>>()?;
         Self::new(

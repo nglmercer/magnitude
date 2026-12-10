@@ -134,6 +134,17 @@ impl Profile {
             sequence_start: SequenceStart::Declared { default: add_bos },
         };
         Ok(match (model, pre) {
+            // Qwen2's byte-level pieces: contractions, optional punctuation
+            // before letters, single digits, punctuation runs and whitespace.
+            // Its ranked GGUF merges are significant.
+            ("gpt2", Some("qwen2")) => byte_level(
+                &[(
+                    r"(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\r\n\p{L}\p{N}]?\p{L}+|\p{N}| ?[^\s\p{L}\p{N}]+[\r\n]*|\s*[\r\n]+|\s+(?!\S)|\s+",
+                    Isolated,
+                )],
+                false,
+                false,
+            ),
             // Qwen 3.5 and Qwen 4 share the same pre-tokenizer regex and NFC
             // normalization; Qwen 4 is tiktoken-encoded (`ignore_merges = true`).
             ("gpt2", Some("qwen35" | "qwen4")) => Self {

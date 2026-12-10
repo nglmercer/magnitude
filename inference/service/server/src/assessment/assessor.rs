@@ -1085,6 +1085,7 @@ fn capabilities(capabilities: EngineCapabilities) -> ModelCapabilities {
     ModelCapabilities {
         vision: capabilities.vision,
         audio: capabilities.audio,
+        audio_output: capabilities.audio_output,
         tools: capabilities.tools,
         structured_output: capabilities.structured_output,
         reasoning: ModelReasoningCapabilities {

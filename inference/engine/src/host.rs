@@ -7,6 +7,7 @@
 
 use crate::error::{ArtifactError, RequestError, ResolveError, UnsupportedModel, UnsupportedReason};
 use crate::audio_encoder::Qwen3aCpuEncoder;
+use crate::soprano_vocoder::SopranoVocoder;
 use crate::families;
 use crate::options::InputModalities;
 use magnitude_artifacts::{
@@ -50,6 +51,7 @@ pub struct HostArtifacts {
     media: Option<ImageProcessor>,
     audio: Option<AudioProcessor>,
     audio_encoder: Option<Arc<Qwen3aCpuEncoder>>,
+    audio_output: Option<Arc<SopranoVocoder>>,
     input_adapter: Arc<dyn ModelInputAdapter + Send + Sync>,
 }
 
@@ -336,6 +338,12 @@ impl HostArtifacts {
             }
             (None, _) => None,
         };
+        let audio_output = match (definition.family.0.as_str(), package.projector()) {
+            ("qwen3", Some(projector)) if definition.decoder.vocabulary == 8192 => Some(Arc::new(
+                SopranoVocoder::load(projector).map_err(unsupported)?,
+            )),
+            _ => None,
+        };
         let input_adapter = family
             .input_adapter(&definition, &TokenizerMarkers(&tokenizer))
             .map_err(|error| ResolveError::Unsupported(error.into()))?
@@ -375,6 +383,7 @@ impl HostArtifacts {
             media,
             audio,
             audio_encoder,
+            audio_output,
             input_adapter,
         })
     }
@@ -427,6 +436,10 @@ impl HostArtifacts {
 
     pub fn family(&self) -> &'static dyn ModelFamily {
         self.family
+    }
+
+    pub fn audio_output(&self) -> Option<Arc<SopranoVocoder>> {
+        self.audio_output.clone()
     }
 
     /// The definition at the served context bound.

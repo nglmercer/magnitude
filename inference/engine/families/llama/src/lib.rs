@@ -15,7 +15,7 @@ mod audio;
 mod family;
 
 pub use audio::describe_audio_projector;
-pub use family::{LlamaFamily, Qwen3VlFamily};
+pub use family::{LlamaFamily, Qwen3Family, Qwen3VlFamily};
 
 use magnitude_artifacts::{
     gguf::{Directory, Value},
@@ -35,6 +35,9 @@ use std::{error, fmt};
 
 /// The family identity every definition this crate builds carries.
 pub const FAMILY_ID: &str = "llama";
+
+/// The dense Qwen3 decoder architecture used by Soprano's codec-token backbone.
+pub const QWEN3_ARCHITECTURE: &str = "qwen3";
 
 /// The dense Qwen3-VL decoder architecture used by Qwen3-ASR.
 pub const QWEN3VL_ARCHITECTURE: &str = "qwen3vl";
@@ -242,6 +245,16 @@ pub fn inspect_components(
     inspect_architecture(directory, projector, identity, FAMILY_ID)
 }
 
+/// Build the numerical definition of the dense `qwen3` decoder used by
+/// Soprano's codec-token backbone.
+pub fn inspect_qwen3_components(
+    directory: &Directory,
+    projector: Option<&Directory>,
+    identity: PackageIdentity,
+) -> Result<ModelDefinition, Error> {
+    inspect_architecture(directory, projector, identity, QWEN3_ARCHITECTURE)
+}
+
 /// Build the numerical definition of the dense `qwen3vl` decoder used by
 /// Qwen3-ASR. The audio projector is admitted but not interpreted yet.
 pub fn inspect_qwen3vl_components(
@@ -327,7 +340,8 @@ fn inspect_architecture(
         architecture => return Err(Error::Architecture(architecture.map(str::to_owned))),
     }
     let qwen3vl = architecture_id == QWEN3VL_ARCHITECTURE;
-    if projector.is_some() && !qwen3vl {
+    let qwen3 = architecture_id == QWEN3_ARCHITECTURE;
+    if projector.is_some() && !(qwen3vl || qwen3) {
         return Err(Error::Projector);
     }
     let m = Metadata::new(directory, architecture_id);
@@ -412,7 +426,7 @@ fn inspect_architecture(
     let blocks = (0..block_count)
         .map(|index| {
             let role = |role: &str| format!("blk.{index}.{role}");
-            let (query, key) = if qwen3vl {
+            let (query, key) = if qwen3vl || qwen3 {
                 (
                     tensors.bind(&role("attn_q.weight"), &[query_rows, hidden])?,
                     tensors.bind(&role("attn_k.weight"), &[key_rows, hidden])?,
@@ -433,7 +447,7 @@ fn inspect_architecture(
             };
             let mut weight = |name: &str, shape: &[u64]| tensors.bind(&role(name), shape);
             let attention_norm = weight("attn_norm.weight", &[hidden])?;
-            let (query_norm, key_norm) = if qwen3vl {
+            let (query_norm, key_norm) = if qwen3vl || qwen3 {
                 (
                     HeadNorm::Rms(rms(weight("attn_q_norm.weight", &[width])?)),
                     HeadNorm::Rms(rms(weight("attn_k_norm.weight", &[width])?)),

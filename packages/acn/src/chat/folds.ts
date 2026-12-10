@@ -120,6 +120,16 @@ export const Transcript = ChatEngine.Projection.singleton({
           time: { started: event.time, ended: DateTime.add(event.time, { millis: Arr.lastNonEmpty(event.at) }) },
         }),
       }))),
+    on.event("response_audio", ({ event, state }) =>
+      updateResponse(state, event.responseId, (message) => ({
+        ...message,
+        content: [...message.content, {
+          _tag: "audio" as const,
+          data: event.data,
+          mediaType: event.mediaType,
+          time: { started: event.time, ended: event.time },
+        }],
+      }))),
     on.event("response_ended", ({ event, state }) =>
       updateResponse(state, event.responseId, (message) => withEnd(message, event))),
   ],

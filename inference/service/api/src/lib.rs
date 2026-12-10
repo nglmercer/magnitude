@@ -1736,6 +1736,10 @@ fn open_ai_model(
     if capabilities.audio {
         input_modalities.push("audio");
     }
+    let mut output_modalities = vec!["text"];
+    if capabilities.audio_output {
+        output_modalities.push("audio");
+    }
     Some(OpenAiModel {
         id,
         object: "model",
@@ -1746,7 +1750,7 @@ fn open_ai_model(
         context_length,
         architecture: OpenAiModelArchitecture {
             input_modalities,
-            output_modalities: vec!["text"],
+            output_modalities,
         },
         supported_parameters,
         reasoning,

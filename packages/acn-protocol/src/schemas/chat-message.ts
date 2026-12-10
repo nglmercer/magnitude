@@ -23,7 +23,8 @@ const span = Schema.Struct({ started: Millis, ended: Millis })
 /** Consecutive output of one part, its deltas joined, from its first delta's time to its last's. */
 export const ChatContentPart = Schema.Union(
   tagged("text", { text: Schema.String, time: span }),
-  tagged("reasoning", { text: Schema.String, time: span })
+  tagged("reasoning", { text: Schema.String, time: span }),
+  tagged("audio", { data: Schema.String, mediaType: Schema.Literal("audio/wav"), time: span })
 )
 export type ChatContentPart = typeof ChatContentPart.Type
 
@@ -33,7 +34,7 @@ export const appendOutput = (
   part: ChatContentPart
 ): Arr.NonEmptyReadonlyArray<ChatContentPart> => {
   const last = content.at(-1)
-  return last?._tag === part._tag
+  return last?._tag === part._tag && last._tag !== "audio" && part._tag !== "audio"
     ? Arr.append(content.slice(0, -1), { ...last, text: last.text + part.text, time: { started: last.time.started, ended: part.time.ended } })
     : Arr.append(content, part)
 }

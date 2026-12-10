@@ -12,9 +12,9 @@ use magnitude_family_contracts::{
 use seismic_threads::pool;
 
 #[derive(Clone, Debug)]
-struct Tensor {
-    shape: Vec<usize>,
-    values: Vec<f32>,
+pub(crate) struct Tensor {
+    pub(crate) shape: Vec<usize>,
+    pub(crate) values: Vec<f32>,
 }
 
 fn f16(value: u16) -> f32 {
@@ -42,7 +42,7 @@ fn f16(value: u16) -> f32 {
     f32::from_bits(bits)
 }
 
-fn decode_values(
+pub(crate) fn decode_values(
     bytes: &[u8],
     elements: usize,
     encoding: Encoding,
@@ -137,80 +137,7 @@ fn optional_tensor(
     descriptor.as_ref().map(|d| tensor(artifact, d)).transpose()
 }
 
-#[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "avx2", enable = "fma")]
-unsafe fn linear_block_avx2(
-    input: &[f32],
-    weight: &[f32],
-    out: &mut [f32],
-    first_row: usize,
-    block_rows: usize,
-    width: usize,
-    outputs: usize,
-) {
-    use std::arch::x86_64::*;
-    let last_row = block_rows - 1;
-    let row_ptrs = [
-        unsafe { input.as_ptr().add(first_row * width) },
-        unsafe {
-            input
-                .as_ptr()
-                .add((first_row + 1usize.min(last_row)) * width)
-        },
-        unsafe {
-            input
-                .as_ptr()
-                .add((first_row + 2usize.min(last_row)) * width)
-        },
-        unsafe {
-            input
-                .as_ptr()
-                .add((first_row + 3usize.min(last_row)) * width)
-        },
-    ];
-    for (output, weights) in weight.chunks_exact(width).enumerate() {
-        let mut sums = [_mm256_setzero_ps(); 4];
-        let mut k = 0usize;
-        while k + 8 <= width {
-            let w = unsafe { _mm256_loadu_ps(weights.as_ptr().add(k)) };
-            for row in 0..block_rows {
-                let x = unsafe { _mm256_loadu_ps(row_ptrs[row].add(k)) };
-                sums[row] = _mm256_fmadd_ps(x, w, sums[row]);
-            }
-            k += 8;
-        }
-        for row in 0..block_rows {
-            let lanes = sums[row];
-            let low = _mm256_castps256_ps128(lanes);
-            let high = _mm256_extractf128_ps(lanes, 1);
-            let sum = _mm_add_ps(low, high);
-            let swapped = _mm_movehl_ps(sum, sum);
-            let sum = _mm_add_ps(sum, swapped);
-            let shuffled = _mm_shuffle_ps(sum, sum, 1);
-            let sum = _mm_add_ss(sum, shuffled);
-            let mut total = _mm_cvtss_f32(sum);
-            for (offset, &x) in weights[k..].iter().enumerate() {
-                total += input[(first_row + row) * width + k + offset] * x;
-            }
-            out[row * outputs + output] = total;
-        }
-    }
-}
-
-#[cfg(not(target_arch = "x86_64"))]
-unsafe fn linear_block_avx2(
-    _input: &[f32],
-    _weight: &[f32],
-    _out: &mut [f32],
-    _first_row: usize,
-    _block_rows: usize,
-    _width: usize,
-    _outputs: usize,
-) {
-    unreachable!("AVX2 is unavailable outside x86_64")
-}
-
-fn linear_apply(
+pub(crate) fn linear_apply(
     weight: &Tensor,
     bias: Option<&Tensor>,
     input: &[f32],
@@ -222,58 +149,122 @@ fn linear_apply(
         return Err("linear input width mismatch".into());
     }
     let outputs = weight.shape[0];
-    // Four rows share each weight-row scan. AVX2/FMA evaluates the same dot
-    // products in lanes; its reduction order differs slightly from scalar
-    // execution, which is insignificant beside the model's quantization error.
+    // Column-major input lets every SIMD lane carry a different row while a
+    // small block of output columns shares the same input scan. Each weight
+    // row is then streamed once; row-block-first multiplication rereads the
+    // large pointwise weights for every few rows and is memory-bound.
+    let mut transposed = vec![0.0f32; width * rows];
+    for row in 0..rows {
+        for column in 0..width {
+            transposed[column * rows + row] = input[row * width + column];
+        }
+    }
     let vector = cfg!(target_arch = "x86_64")
         && std::arch::is_x86_feature_detected!("avx2")
         && std::arch::is_x86_feature_detected!("fma");
-    let indices: Vec<usize> = (0..rows.div_ceil(4)).collect();
+    const OUTPUT_BLOCK: usize = 4;
+    let indices: Vec<usize> = (0..outputs.div_ceil(OUTPUT_BLOCK)).collect();
     let done = pool::par_for_results(&indices, |&block| {
-        let first_row = block * 4;
-        let block_rows = (rows - first_row).min(4);
-        let mut out = vec![0.0f32; block_rows * outputs];
+        let first_output = block * OUTPUT_BLOCK;
+        let block_outputs = (outputs - first_output).min(OUTPUT_BLOCK);
+        let mut local = vec![0.0f32; rows * block_outputs];
         if vector {
-            // CPU capability is checked immediately above; every slice index
-            // is bounded by the exact input/weight geometry validated here.
+            // CPU capability is checked immediately above; the exact output,
+            // input and weight extents are validated by the shapes here.
             unsafe {
-                linear_block_avx2(
-                    input,
+                linear_output_block_avx2(
+                    &transposed,
                     &weight.values,
-                    &mut out,
-                    first_row,
-                    block_rows,
+                    &mut local,
+                    first_output,
+                    block_outputs,
+                    rows,
                     width,
-                    outputs,
                 );
             }
         } else {
-            for (output, weights) in weight.values.chunks_exact(width).enumerate() {
-                let mut sums = [0.0f32; 4];
-                for (k, &w) in weights.iter().enumerate() {
-                    for row in 0..block_rows {
-                        sums[row] += input[(first_row + row) * width + k] * w;
+            for output in 0..block_outputs {
+                let weights = &weight.values[(first_output + output) * width..(first_output + output + 1) * width];
+                for row in 0..rows {
+                    let mut sum = 0.0f32;
+                    for column in 0..width {
+                        sum += transposed[column * rows + row] * weights[column];
                     }
-                }
-                for row in 0..block_rows {
-                    out[row * outputs + output] = sums[row];
+                    local[row * block_outputs + output] = sum;
                 }
             }
         }
-        Ok::<Vec<f32>, String>(out)
+        Ok::<Vec<f32>, String>(local)
     })?;
-    let mut result = Vec::with_capacity(rows * outputs);
-    for mut block in done {
-        if let Some(bias) = bias {
-            for row in block.chunks_exact_mut(outputs) {
-                for (x, b) in row.iter_mut().zip(&bias.values) {
-                    *x += *b;
-                }
+    let mut result = vec![0.0f32; rows * outputs];
+    for (block, local) in done.into_iter().enumerate() {
+        let first_output = block * OUTPUT_BLOCK;
+        let block_outputs = (outputs - first_output).min(OUTPUT_BLOCK);
+        for row in 0..rows {
+            for output in 0..block_outputs {
+                result[row * outputs + first_output + output] = local[row * block_outputs + output];
             }
         }
-        result.extend(block);
+    }
+    if let Some(bias) = bias {
+        for row in result.chunks_exact_mut(outputs) {
+            for (x, b) in row.iter_mut().zip(&bias.values) {
+                *x += *b;
+            }
+        }
     }
     Ok(result)
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2", enable = "fma")]
+unsafe fn linear_output_block_avx2(
+    input_t: &[f32],
+    weight: &[f32],
+    out: &mut [f32],
+    first_output: usize,
+    outputs: usize,
+    rows: usize,
+    width: usize,
+) {
+    use std::arch::x86_64::*;
+    for row in (0..rows).step_by(8) {
+        let lanes = (rows - row).min(8);
+        let mut sums = [_mm256_setzero_ps(); 4];
+        for column in 0..width {
+            let x = if lanes == 8 {
+                unsafe { _mm256_loadu_ps(input_t.as_ptr().add(column * rows + row)) }
+            } else {
+                let mut values = [0.0f32; 8];
+                values[..lanes].copy_from_slice(&input_t[column * rows + row..column * rows + row + lanes]);
+                unsafe { _mm256_loadu_ps(values.as_ptr()) }
+            };
+            for output in 0..outputs {
+                let w = unsafe { _mm256_set1_ps(weight[(first_output + output) * width + column]) };
+                sums[output] = _mm256_fmadd_ps(x, w, sums[output]);
+            }
+        }
+        for output in 0..outputs {
+            let mut values = [0.0f32; 8];
+            unsafe { _mm256_storeu_ps(values.as_mut_ptr(), sums[output]) };
+            for lane in 0..lanes {
+                out[(row + lane) * outputs + output] = values[lane];
+            }
+        }
+    }
+}
+
+#[cfg(not(target_arch = "x86_64"))]
+unsafe fn linear_output_block_avx2(
+    _input_t: &[f32],
+    _weight: &[f32],
+    _out: &mut [f32],
+    _first_output: usize,
+    _outputs: usize,
+    _rows: usize,
+    _width: usize,
+) {
+    unreachable!("AVX2 is unavailable outside x86_64")
 }
 
 #[derive(Clone)]

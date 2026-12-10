@@ -1,0 +1,30 @@
+{
+  "endpoint": "/v1/chat/completions?stream=true",
+  "events": [
+    {
+      "kind": "role",
+      "keys": [
+        "role"
+      ]
+    },
+    {
+      "kind": "audio",
+      "keys": [
+        "audio"
+      ],
+      "wav_bytes": 86060,
+      "format": "wav",
+      "sample_rate": 32000
+    },
+    {
+      "kind": "finish",
+      "keys": [],
+      "finish_reason": "stop"
+    },
+    {
+      "kind": "done"
+    }
+  ],
+  "audio_events": 1,
+  "content_events": 0
+}

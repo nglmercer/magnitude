@@ -2591,6 +2591,7 @@ mod tests {
             buf.push_output(vec![OutputToken {
                 index: i as usize,
                 token: TokenId(100 + i),
+                features: None,
             }]);
         }
         buf.set_finish(FinishReason::Length, RequestTimings::default());
@@ -2699,6 +2700,7 @@ mod tests {
             buf.push_output(vec![OutputToken {
                 index: i as usize,
                 token: TokenId(200 + i),
+                features: None,
             }]);
         }
         buf.set_finish(FinishReason::Length, RequestTimings::default());

@@ -4,6 +4,7 @@ import { generateMessageId } from "./identifier"
 import {
   SessionEvent,
   StoredMessageSent,
+  StoredResponseAudio,
   StoredResponseEnded,
   StoredResponseOutput,
   StoredResponseStarted,
@@ -184,5 +185,6 @@ const storedSchemas = {
   message_sent: StoredMessageSent,
   response_started: StoredResponseStarted,
   response_output: StoredResponseOutput,
+  response_audio: StoredResponseAudio,
   response_ended: StoredResponseEnded,
 } as const

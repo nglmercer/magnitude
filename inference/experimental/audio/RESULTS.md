@@ -11,8 +11,14 @@ measurements separate three things explicitly:
   on the host CPU in Magnitude and its decoder-width output rows are injected
   as conditioning overlays. This is implementation evidence, not the final
   native Seismic executor architecture.
-- **Not implemented yet**: codec-token output ownership, engine/client vocoder
-  execution, TTS output and true incremental realtime ASR.
+- **Implemented experimentally**: Soprano codec-frame hidden rows are now
+  published by generation, decoded by an engine-owned host CPU Vocos decoder,
+  returned as WAV through the OpenAI chat API and rendered by the web client.
+- **Not implemented yet**: true incremental realtime ASR/TTS. Streaming
+  responses currently carry the complete Soprano utterance before the final
+  completion event; upstream Soprano also decodes the whole utterance at once,
+  so frame-by-frame audio is a later architectural change rather than a small
+  API patch.
 
 The reference runtime is llama.cpp because Magnitude did not have any audio
 execution path before this branch. These results prove the artifacts and end-to-end pipeline can work on CPU; they do not claim those llama.cpp measurements
@@ -209,6 +215,96 @@ audio-only messages, generated artifacts are synchronized, relevant TypeScript
 typechecks passed, `magnitude-service-api` cargo check passed, and the OpenAI
 model-discovery modality projection test passed. This is structural product
 integration evidence, not yet a browser-driven full daemon end-to-end run.
+
+
+
+## Experimental executable-TTS increment
+
+`soprano_reference.py` is a self-contained host-CPU implementation of the
+Soprano pipeline in this repository: GGUF Q8_0/F16 decoding, the Soprano
+lowercase/whitespace tokenizer profile and BPE merges, qwen3 backbone forward
+execution with KV cache, hidden-state capture at every generated codec frame,
+the mmproj Vocos convolutional decoder and inverse STFT/WAV writing. It is not
+the final executor architecture; it establishes the exact numerical ownership
+and output evidence needed before integrating hidden-state publication and an
+engine/client vocoder.
+
+The real artifacts are `Soprano-1.1-80M-Q8_0.gguf` (81 MiB, qwen3, 17 blocks,
+hidden 512) and `mmproj-Soprano-1.1-80M-F16.gguf` (58 MiB, Vocos). The first
+host-CPU synthesis of `hello world` produced
+`evidence/soprano-hello-world.wav`: 23 codec frames, 45056 samples at 32 kHz
+(1.408 s), peak 0.194, RMS 0.0298. Independent audio transcription of the WAV
+returned exactly `hello world`; this is real speech-output evidence, not a
+token-level smoke test. The unoptimized first run took 17.418 s total while the
+machine was simultaneously compiling the engine: 1.722 s weight decode/load,
+3.805 s prompt execution, 8.685 s autoregressive frame generation and 3.206 s
+Vocos/ISTFT. That measurement is a correctness baseline only; it must not be
+read as optimized CPU performance.
+
+This slice also adds the production-shaped prerequisites for native Soprano
+execution: dense `qwen3` GGUF recognition beside `qwen3vl`, and a strict
+Soprano tokenizer profile (`gpt2`/`soprano`) with raw UTF-8 unknown-fallback
+pieces, digit isolation, lowercase/whitespace normalization and control-token
+codec frames. `cargo check -p magnitude-chat` passes. Product/API output
+surfaces and executor hidden-state ownership remain open.
+
+## Native Magnitude end-to-end TTS result
+
+`magnitude-engine` now executes the real Soprano artifacts end to end on CPU:
+the dense qwen3 backbone generates codec-frame control tokens, generation
+publishes the output-normed hidden row that selected every non-stop frame,
+`SopranoVocoder` decodes those rows through the mmproj Vocos weights, and the
+OpenAI chat response carries base64 PCM16 WAV at 32 kHz. The served model is
+detected experimentally as qwen3 plus the 8192-piece Soprano vocabulary; plain
+generation is wrapped only for that artifact shape, so ordinary qwen3 text
+models do not allocate or publish audio-output state.
+
+The raw implementation evidence is:
+
+- `evidence/magnitude-native-soprano-hello.wav`: native API output for
+  `Hello world.`; independent audio transcription returned exactly
+  `Hello world!`
+- `evidence/magnitude-native-soprano-benchmark.json`: three sequential
+  non-streaming API measurements
+- `evidence/magnitude-native-soprano-stream.json`: SSE event order and payload
+  shape for `stream=true`
+
+| Measurement | Native Magnitude debug-server result |
+| --- | ---: |
+| Output | 86,060-byte WAV, 43,008 samples, 1.344 s at 32 kHz |
+| Output peak / RMS | 0.612152 / 0.097701 |
+| Prompt rows / output tokens | 11 / 23 (22 codec frames plus stop) |
+| Prompt forward | 69.482-88.198 ms |
+| Codec-frame generation | 774.862-908.206 ms, 24.22-28.39 tokens/s |
+| Complete request wall time | 4.762-5.221 s |
+| Approximate host vocoder/API tail | 3.8-4.0 s of that wall time |
+| End-to-end realtime factor | about 0.27x audio time per wall second |
+
+The generated control pieces are suppressed from user-visible text: streaming
+validation emitted exactly one audio delta, no content deltas, then
+`finish_reason=stop` and `[DONE]`. In non-streaming responses `content` is
+null and `message.audio` carries `{data,format:"wav",sample_rate:32000}`.
+Streaming emits the same complete WAV before the final finish chunk. This is
+real streaming transport of the audio object, but not frame-incremental
+synthesis; Soprano's Vocos decoder currently consumes the whole utterance.
+
+Performance interpretation is explicit: the qwen3 codec backbone is already
+fast enough for interactive use in this debug build, while the experimental
+host CPU Vocos decoder dominates end-to-end latency. The Python/NumPy host
+reference completed the same text in 2.933 s total with 0.299 s Vocos/ISTFT,
+so the current Rust debug vocoder is the main optimization target, not the
+model contract or hidden-state publication path. These are real local
+measurements, but they are debug-build host measurements and not production
+`mrig` release performance claims.
+
+Product output plumbing is present across the experimental path: regenerated
+ICN OpenAPI schemas include `CompletionAudio`, ACN session events store and
+project `response_audio`, stored chat content has an immutable `audio/wav`
+part, and the web response renderer plays it with an `<audio controls>`
+element. Focused validation after regeneration passed:
+`cargo check -p magnitude-engine-cli`, `cargo check -p
+magnitude-service-api -p magnitude-service-contracts`, and the TypeScript
+typechecks for `packages/icn-protocol`, `packages/acn` and `web`.
 
 
 ## Artifact inventory

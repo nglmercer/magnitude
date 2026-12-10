@@ -128,6 +128,15 @@ export const ResponseOutput = tagged("response_output", {
 )
 export type ResponseOutput = typeof ResponseOutput.Type
 
+/** Complete WAV audio synthesized for a response. */
+export const ResponseAudio = tagged("response_audio", {
+  ...envelope,
+  responseId: MessageId,
+  data: Schema.String,
+  mediaType: Schema.Literal("audio/wav"),
+})
+export type ResponseAudio = typeof ResponseAudio.Type
+
 export const ResponseEnded = tagged("response_ended", {
   ...envelope,
   responseId: MessageId,
@@ -142,7 +151,7 @@ export const ResponseEnded = tagged("response_ended", {
 })
 export type ResponseEnded = typeof ResponseEnded.Type
 
-export const SessionEvent = Schema.Union(MessageSent, ResponseStarted, ResponseOutput, ResponseEnded)
+export const SessionEvent = Schema.Union(MessageSent, ResponseStarted, ResponseOutput, ResponseAudio, ResponseEnded)
 export type SessionEvent = typeof SessionEvent.Type
 
 // Each type's stored versions. A breaking change to a type adds its new version here and lists the
@@ -150,4 +159,5 @@ export type SessionEvent = typeof SessionEvent.Type
 export const StoredMessageSent = versioned({ version: 1, schema: MessageSent })
 export const StoredResponseStarted = versioned({ version: 1, schema: ResponseStarted })
 export const StoredResponseOutput = versioned({ version: 1, schema: ResponseOutput })
+export const StoredResponseAudio = versioned({ version: 1, schema: ResponseAudio })
 export const StoredResponseEnded = versioned({ version: 1, schema: ResponseEnded })

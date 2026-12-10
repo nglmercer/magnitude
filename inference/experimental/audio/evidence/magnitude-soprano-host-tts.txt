@@ -1,0 +1,26 @@
+Soprano host-CPU TTS evidence (experimental/audio-sub1b)
+
+Implementation: inference/experimental/audio/soprano_reference.py
+Artifacts:
+  /tmp/soprano-models/Soprano-1.1-80M-Q8_0.gguf
+  /tmp/soprano-models/mmproj-Soprano-1.1-80M-F16.gguf
+Input text: hello world
+Output WAV: inference/experimental/audio/evidence/soprano-hello-world.wav
+
+Observed output:
+  codec frames: 23
+  samples: 45056 at 32000 Hz (1.408 s)
+  peak: 0.194334
+  RMS: 0.029828
+  independent transcription: "hello world"
+
+First correctness-baseline timing (machine simultaneously compiling Rust engine):
+  load/decode weights: 1.722334 s
+  prompt backbone execution: 3.805054 s
+  autoregressive codec-frame generation: 8.684886 s
+  Vocos + ISTFT + WAV: 3.205761 s
+  total: 17.418185 s
+
+Scope: real host-CPU implementation evidence and audible speech validation.
+Native executor/API integration evidence is in magnitude-native-soprano-*.
+Not claimed: optimized or production release performance.

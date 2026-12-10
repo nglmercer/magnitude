@@ -238,7 +238,7 @@ export const ChatServiceLive = Layer.scoped(
       if (
         found === undefined ||
         !found.architecture.input_modalities.includes("text") ||
-        !found.architecture.output_modalities.includes("text") ||
+        (!found.architecture.output_modalities.includes("text") && !found.architecture.output_modalities.includes("audio")) ||
         (("audio" in input && Option.isSome(input.audio)) && !found.architecture.input_modalities.includes("audio"))
       ) {
         return yield* new InvalidChatRequest({ reason: "model_unavailable" })

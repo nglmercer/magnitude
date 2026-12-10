@@ -6,6 +6,7 @@ use std::convert::Infallible;
 use std::num::NonZeroU32;
 
 use axum::Json;
+use base64::Engine as _;
 use axum::extract::State;
 use axum::extract::rejection::JsonRejection;
 use axum::http::HeaderMap;
@@ -52,6 +53,7 @@ pub use schema::{
     AllowedToolRequest, AllowedToolsChoiceRequest, AllowedToolsModeRequest, AllowedToolsRequest,
     AllowedToolsType, ApplyTemplateRequest, ApplyTemplateResponse, ChatCompletionChoice,
     ChatCompletionChunk, ChatCompletionMessage, ChatCompletionProgress, ChatCompletionRequest,
+    CompletionAudio,
     ChatCompletionResponse, ChatContentPartRequest, ChatContentRequest, ChatMessageRequest,
     ChatReasoningRequest, ChatToolCallRequest, ChatToolRequest, ChunkChoice, ChunkDelta,
     ChunkFunctionDelta, ChunkToolCall, CompletionFunctionCall, CompletionToolCall, CountResponse,
@@ -456,6 +458,15 @@ mod schema {
         pub finish_reason: Option<String>,
     }
 
+    #[derive(Debug, Clone, Serialize, ToSchema)]
+    #[serde(deny_unknown_fields)]
+    pub struct CompletionAudio {
+        /// Base64-encoded WAV bytes.
+        pub data: String,
+        pub format: &'static str,
+        pub sample_rate: u32,
+    }
+
     #[derive(Debug, Clone, Default, Serialize, ToSchema)]
     #[serde(deny_unknown_fields)]
     pub struct ChunkDelta {
@@ -470,6 +481,9 @@ mod schema {
         #[serde(skip_serializing_if = "Option::is_none")]
         #[schema(nullable = false)]
         pub tool_calls: Option<Vec<ChunkToolCall>>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        #[schema(nullable = false)]
+        pub audio: Option<CompletionAudio>,
     }
 
     #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -529,6 +543,9 @@ mod schema {
         #[serde(skip_serializing_if = "Option::is_none")]
         #[schema(nullable = false)]
         pub tool_calls: Option<Vec<CompletionToolCall>>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        #[schema(nullable = false)]
+        pub audio: Option<CompletionAudio>,
     }
 
     #[derive(Debug, Clone, Serialize, ToSchema)]
@@ -713,19 +730,21 @@ fn throughput(tokens: u64, elapsed_ms: f64) -> (f64, f64) {
 /// before admission and failures of the stream contract are errors.
 pub(crate) async fn collect(
     mut stream: GenerationStream,
-) -> Result<(magnitude_chat::output::Output, Completion), ServingError> {
+) -> Result<(magnitude_chat::output::Output, Completion, Option<Vec<u8>>), ServingError> {
     let mut journal = OutputJournal::default();
+    let mut audio = None;
     loop {
         match stream.next().await {
             Some(GenerationEvent::Progress(_) | GenerationEvent::Admitted { .. }) => {}
             Some(GenerationEvent::Output { event, .. }) => {
                 journal.push(&event).map_err(ServingError::Output)?
             }
+            Some(GenerationEvent::Audio { wav }) => audio = Some(wav),
             Some(GenerationEvent::Completed(completion)) => {
                 let output = journal
                     .finish(&completion.termination)
                     .map_err(ServingError::Output)?;
-                return Ok((output, completion));
+                return Ok((output, completion, audio));
             }
             Some(GenerationEvent::Failed(error)) => return Err(error),
             None => return Err(ended_without_outcome()),
@@ -764,6 +783,7 @@ pub(crate) fn chat_completion_response(
     model: String,
     output: magnitude_chat::output::Output,
     completion: &Completion,
+    audio: Option<Vec<u8>>,
 ) -> ChatCompletionResponse {
     let tool_calls = (!output.tool_calls.is_empty()).then(|| {
         output
@@ -792,6 +812,11 @@ pub(crate) fn chat_completion_response(
                 content: output.text,
                 reasoning_content: output.reasoning,
                 tool_calls,
+                audio: audio.map(|wav| CompletionAudio {
+                    data: base64::engine::general_purpose::STANDARD.encode(wav),
+                    format: "wav",
+                    sample_rate: 32000,
+                }),
             },
             finish_reason: chat_finish_reason(&completion.termination).to_owned(),
         }],
@@ -1830,7 +1855,7 @@ pub async fn chat_completions(
             let mut stream = invocation.generate(adapted.request);
             match delivery {
                 ChatDelivery::Complete => {
-                    let (output, completion) = collect(stream)
+                    let (output, completion, audio) = collect(stream)
                         .await
                         .map_err(|error| ApiError::from(error).with_param("messages"))?;
                     let response = Json(chat_completion_response(
@@ -1839,6 +1864,7 @@ pub async fn chat_completions(
                         adapted.model,
                         output,
                         &completion,
+                        audio,
                     ))
                     .into_response();
                     Ok(with_request_id(response, &id))
@@ -1917,6 +1943,21 @@ async fn stream_chat(
                     }
                 }
             }
+            Some(GenerationEvent::Audio { wav }) => choice_chunk(
+                &id,
+                created,
+                &model,
+                ChunkDelta {
+                    audio: Some(CompletionAudio {
+                        data: base64::engine::general_purpose::STANDARD.encode(wav),
+                        format: "wav",
+                        sample_rate: 32000,
+                    }),
+                    ..ChunkDelta::default()
+                },
+                None,
+                None,
+            ),
             Some(GenerationEvent::Completed(completion)) => {
                 let reason = chat_finish_reason(&completion.termination);
                 tracing::info!(

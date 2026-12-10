@@ -1,0 +1,98 @@
+[
+  {
+    "run": 1,
+    "wall_seconds": 4.762104807000469,
+    "audio_seconds": 1.344,
+    "peak": 0.612152099609375,
+    "rms": 0.09770067855975746,
+    "content": null,
+    "finish": "stop",
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 11,
+      "prompt_ms": 88.197912,
+      "time_to_first_token_ms": 93.249343,
+      "prompt_per_token_ms": 8.017992,
+      "prompt_per_second": 124.7195058313852,
+      "predicted_n": 23,
+      "predicted_ms": 786.231737,
+      "predicted_per_token_ms": 35.73780622727273,
+      "predicted_per_second": 27.981572053991,
+      "sampler_ms": 0.0,
+      "parser_ms": 1.584605
+    },
+    "usage": {
+      "prompt_tokens": 11,
+      "completion_tokens": 23,
+      "total_tokens": 34,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "wav_bytes": 86060
+  },
+  {
+    "run": 2,
+    "wall_seconds": 4.826598050999564,
+    "audio_seconds": 1.344,
+    "peak": 0.612152099609375,
+    "rms": 0.09770067855975746,
+    "content": null,
+    "finish": "stop",
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 11,
+      "prompt_ms": 75.670085,
+      "time_to_first_token_ms": 80.709824,
+      "prompt_per_token_ms": 6.879098636363636,
+      "prompt_per_second": 145.3678821690236,
+      "predicted_n": 23,
+      "predicted_ms": 774.862296,
+      "predicted_per_token_ms": 35.22101345454546,
+      "predicted_per_second": 28.392141563176537,
+      "sampler_ms": 0.0,
+      "parser_ms": 3.361618
+    },
+    "usage": {
+      "prompt_tokens": 11,
+      "completion_tokens": 23,
+      "total_tokens": 34,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "wav_bytes": 86060
+  },
+  {
+    "run": 3,
+    "wall_seconds": 5.220836032000079,
+    "audio_seconds": 1.344,
+    "peak": 0.612152099609375,
+    "rms": 0.09770067855975746,
+    "content": null,
+    "finish": "stop",
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 11,
+      "prompt_ms": 69.482102,
+      "time_to_first_token_ms": 74.72761,
+      "prompt_per_token_ms": 6.316554727272727,
+      "prompt_per_second": 158.3141511752192,
+      "predicted_n": 23,
+      "predicted_ms": 908.205908,
+      "predicted_per_token_ms": 41.28208672727273,
+      "predicted_per_second": 24.223581685839463,
+      "sampler_ms": 0.0,
+      "parser_ms": 2.837861
+    },
+    "usage": {
+      "prompt_tokens": 11,
+      "completion_tokens": 23,
+      "total_tokens": 34,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "wav_bytes": 86060
+  }
+]

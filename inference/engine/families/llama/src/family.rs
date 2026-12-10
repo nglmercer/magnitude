@@ -1,6 +1,9 @@
 //! The strict `llama` feature set as a registered model family.
 
-use crate::{inspect_components, inspect_qwen3vl_components, FAMILY_ID, QWEN3VL_ARCHITECTURE};
+use crate::{
+    inspect_components, inspect_qwen3_components, inspect_qwen3vl_components, FAMILY_ID,
+    QWEN3_ARCHITECTURE, QWEN3VL_ARCHITECTURE,
+};
 use magnitude_artifacts::{BoundaryRule, gguf::Directory, PackageIdentity};
 use magnitude_family_common::TextInput;
 use magnitude_family_contracts::{
@@ -29,6 +32,42 @@ impl ModelFamily for LlamaFamily {
     }
 
     /// Text-only input: every token sits at its absolute position.
+    fn input_adapter(
+        &self,
+        definition: &ModelDefinition,
+        _markers: &dyn MarkerTokens,
+    ) -> Result<FamilyInputAdapter, FamilyError> {
+        Ok(Box::new(TextInput::new(definition)))
+    }
+
+    fn media_placeholder(&self, _definition: &ModelDefinition) -> Option<&'static str> {
+        None
+    }
+}
+
+
+/// The dense Qwen3 decoder family, admitted experimentally for Soprano's
+/// codec-token backbone.
+pub struct Qwen3Family;
+
+impl ModelFamily for Qwen3Family {
+    fn name(&self) -> &'static str {
+        "qwen3"
+    }
+
+    fn architectures(&self) -> &'static [&'static str] {
+        &[QWEN3_ARCHITECTURE]
+    }
+
+    fn inspect(
+        &self,
+        target: &Directory,
+        projector: Option<&Directory>,
+        identity: PackageIdentity,
+    ) -> Result<ModelDefinition, FamilyError> {
+        inspect_qwen3_components(target, projector, identity).map_err(FamilyError::from)
+    }
+
     fn input_adapter(
         &self,
         definition: &ModelDefinition,

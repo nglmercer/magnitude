@@ -1,0 +1,6 @@
+{
+  "input": "avx512-panel-simple-cascade.wav",
+  "asr_retranscription": "The capital of France is Paris.",
+  "method": "native qwen3asr realtime websocket transcription_completed",
+  "result": "exact match to spoken answer text"
+}

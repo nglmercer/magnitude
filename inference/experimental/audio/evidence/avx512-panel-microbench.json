@@ -1,0 +1,46 @@
+{
+  "benchmark": "standalone single-output-block Rust AVX-512 microkernel comparison, 1000 iterations/shape, rustc -O -C target-cpu=native",
+  "correctness_max_abs_error": {
+    "rows43_width896": 1.1324883e-06,
+    "rows43_width3584": 2.9206276e-06,
+    "rows177_width512": 9.536743e-07,
+    "rows177_width1024": 1.9073486e-06
+  },
+  "branchy_inner_loop": {
+    "rows43_width896": {
+      "microseconds": 12.92,
+      "gflops": 47.7
+    },
+    "rows43_width3584": {
+      "microseconds": 48.736,
+      "gflops": 50.6
+    },
+    "rows177_width512": {
+      "microseconds": 38.795,
+      "gflops": 37.4
+    },
+    "rows177_width1024": {
+      "microseconds": 55.027,
+      "gflops": 52.7
+    }
+  },
+  "straight_line_zero_masked_inner_loop": {
+    "rows43_width896": {
+      "microseconds": 5.465,
+      "gflops": 112.8
+    },
+    "rows43_width3584": {
+      "microseconds": 20.228,
+      "gflops": 121.9
+    },
+    "rows177_width512": {
+      "microseconds": 13.253,
+      "gflops": 109.4
+    },
+    "rows177_width1024": {
+      "microseconds": 26.819,
+      "gflops": 108.1
+    }
+  },
+  "note": "single-core proxy measurement, not an mrig benchmark; end-to-end runs are the authoritative evidence"
+}

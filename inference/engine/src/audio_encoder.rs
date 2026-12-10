@@ -149,10 +149,10 @@ pub(crate) fn linear_apply(
         return Err("linear input width mismatch".into());
     }
     let outputs = weight.shape[0];
-    // Column-major input lets every SIMD lane carry a different row while a
-    // small block of output columns shares the same input scan. Each weight
-    // row is then streamed once; row-block-first multiplication rereads the
-    // large pointwise weights for every few rows and is memory-bound.
+    // Column-major input lets every SIMD lane carry a different row. An
+    // eight-output microkernel keeps the small row panel in registers while
+    // streaming every weight row exactly once; row-first multiplication
+    // rereads the large pointwise weights and is memory-bound.
     let mut transposed = vec![0.0f32; width * rows];
     for row in 0..rows {
         for column in 0..width {
@@ -164,7 +164,7 @@ pub(crate) fn linear_apply(
         && std::arch::is_x86_feature_detected!("fma");
     let vector_avx512 = cfg!(target_arch = "x86_64")
         && std::arch::is_x86_feature_detected!("avx512f");
-    const OUTPUT_BLOCK: usize = 4;
+    const OUTPUT_BLOCK: usize = 8;
     let indices: Vec<usize> = (0..outputs.div_ceil(OUTPUT_BLOCK)).collect();
     let done = pool::par_for_results(&indices, |&block| {
         let first_output = block * OUTPUT_BLOCK;
@@ -246,7 +246,7 @@ unsafe fn linear_output_block_avx2(
     use std::arch::x86_64::*;
     for row in (0..rows).step_by(8) {
         let lanes = (rows - row).min(8);
-        let mut sums = [_mm256_setzero_ps(); 4];
+        let mut sums = [_mm256_setzero_ps(); 8];
         for column in 0..width {
             let x = if lanes == 8 {
                 unsafe { _mm256_loadu_ps(input_t.as_ptr().add(column * rows + row)) }
@@ -282,29 +282,91 @@ unsafe fn linear_output_block_avx512(
     width: usize,
 ) {
     use std::arch::x86_64::*;
-    for row in (0..rows).step_by(16) {
-        let lanes = (rows - row).min(16);
-        let mut sums = [_mm512_setzero_ps(); 4];
-        for column in 0..width {
-            let x = if lanes == 16 {
-                unsafe { _mm512_loadu_ps(input_t.as_ptr().add(column * rows + row)) }
-            } else {
-                let mut values = [0.0f32; 16];
-                values[..lanes].copy_from_slice(&input_t[column * rows + row..column * rows + row + lanes]);
-                unsafe { _mm512_loadu_ps(values.as_ptr()) }
-            };
-            for output in 0..outputs {
-                let w = _mm512_set1_ps(weight[(first_output + output) * width + column]);
-                sums[output] = _mm512_fmadd_ps(x, w, sums[output]);
+
+    if outputs == 8 {
+        let zero = _mm512_setzero_ps();
+        for first_row in (0..rows).step_by(48) {
+            let panel_rows = (rows - first_row).min(48);
+            let mut sums = [[zero; 3]; 8];
+            for column in 0..width {
+                let input = input_t.as_ptr().add(column * rows + first_row);
+                let first_lanes = panel_rows.min(16);
+                let second_lanes = panel_rows.saturating_sub(16).min(16);
+                let third_lanes = panel_rows.saturating_sub(32).min(16);
+                let first_mask = if first_lanes == 16 { 0xffff } else { (1u16 << first_lanes) - 1 };
+                let second_mask = if second_lanes == 16 { 0xffff } else { (1u16 << second_lanes) - 1 };
+                let third_mask = if third_lanes == 16 { 0xffff } else { (1u16 << third_lanes) - 1 };
+                let x0 = _mm512_maskz_loadu_ps(first_mask, input);
+                let x1 = if panel_rows > 16 { _mm512_maskz_loadu_ps(second_mask, input.add(16)) } else { zero };
+                let x2 = if panel_rows > 32 { _mm512_maskz_loadu_ps(third_mask, input.add(32)) } else { zero };
+                macro_rules! accumulate {
+                    ($output:literal) => {{
+                        let w = _mm512_set1_ps(unsafe {
+                            *weight.get_unchecked((first_output + $output) * width + column)
+                        });
+                        sums[$output][0] = _mm512_fmadd_ps(x0, w, sums[$output][0]);
+                        // Short tails multiply zero-masked lanes rather than
+                        // branching here: control flow in this loop keeps the
+                        // accumulator panel out of registers.
+                        sums[$output][1] = _mm512_fmadd_ps(x1, w, sums[$output][1]);
+                        sums[$output][2] = _mm512_fmadd_ps(x2, w, sums[$output][2]);
+                    }};
+                }
+                accumulate!(0);
+                accumulate!(1);
+                accumulate!(2);
+                accumulate!(3);
+                accumulate!(4);
+                accumulate!(5);
+                accumulate!(6);
+                accumulate!(7);
+            }
+            for output in 0..8 {
+                for (row_block, lanes) in [(0, first_lanes(panel_rows)), (16, second_lanes(panel_rows)), (32, third_lanes(panel_rows))] {
+                    if lanes == 0 {
+                        continue;
+                    }
+                    let mut values = [0.0f32; 16];
+                    _mm512_storeu_ps(values.as_mut_ptr(), sums[output][row_block / 16]);
+                    for lane in 0..lanes {
+                        out[(first_row + row_block + lane) * 8 + output] = values[lane];
+                    }
+                }
             }
         }
+        return;
+    }
+
+    // Output tails smaller than the eight-output register block are rare;
+    // keep their output panel cache-resident, still streaming each weight once.
+    let mut accumulated = vec![0.0f32; outputs * rows];
+    for column in 0..width {
         for output in 0..outputs {
-            let mut values = [0.0f32; 16];
-            unsafe { _mm512_storeu_ps(values.as_mut_ptr(), sums[output]) };
-            for lane in 0..lanes {
-                out[(row + lane) * outputs + output] = values[lane];
+            let w = _mm512_set1_ps(weight[(first_output + output) * width + column]);
+            for row in (0..rows).step_by(16) {
+                let lanes = (rows - row).min(16);
+                let mask = if lanes == 16 { 0xffff } else { (1u16 << lanes) - 1 };
+                let x = _mm512_maskz_loadu_ps(mask, input_t.as_ptr().add(column * rows + row));
+                let at = accumulated.as_mut_ptr().add(output * rows + row);
+                let sum = _mm512_maskz_loadu_ps(mask, at);
+                _mm512_mask_storeu_ps(at, mask, _mm512_fmadd_ps(x, w, sum));
             }
         }
+    }
+    for output in 0..outputs {
+        for row in 0..rows {
+            out[row * outputs + output] = accumulated[output * rows + row];
+        }
+    }
+
+    fn first_lanes(rows: usize) -> usize {
+        rows.min(16)
+    }
+    fn second_lanes(rows: usize) -> usize {
+        rows.saturating_sub(16).min(16)
+    }
+    fn third_lanes(rows: usize) -> usize {
+        rows.saturating_sub(32).min(16)
     }
 }
 

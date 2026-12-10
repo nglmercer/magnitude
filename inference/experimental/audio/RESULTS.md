@@ -518,6 +518,69 @@ cache behavior, not a new optimization: direct CLI startup measurements should
 pass a persistent cache directory, as the serving application already does
 through its configured data directory. It removes most of the startup gap for
 warm service creation, but does not affect steady-state inference speed.
+A later fresh-cache attempt in this environment did not reproduce that happy
+path: standing measurements ran for more than 100 s without producing records.
+Until that is understood, the reproduction commands below omit `--cache-dir`.
+
+## AVX-512 panel microkernel round
+
+Profiling the first AVX-512 kernel showed that the row-count branches inside
+its width loop prevented the compiler from keeping the 24 accumulator vectors
+in registers. The shared host linear kernel now blocks inputs into row panels
+of at most 48 rows, keeps an eight-output panel in AVX-512 registers, removes
+bounds-check branching from validated weight reads, and multiplies short tails
+through zero-masked lanes instead of branching. Large row counts use the same
+register kernel panel by panel rather than the previous memory-accumulating
+fallback. The implementation is in `engine/src/audio_encoder.rs` and is shared
+by the qwen3a encoder and Soprano Vocos decoder.
+
+A standalone single-core proxy (`evidence/avx512-panel-microbench.json`) shows
+why this matters, while remaining secondary to the end-to-end evidence:
+
+| Shape, rows x width | Branchy inner loop | Straight-line register panel | Speedup |
+| ---: | ---: | ---: | ---: |
+| 43 x 896 | 47.7 GF/s | 112.8 GF/s | 2.36x |
+| 43 x 3584 | 50.6 GF/s | 121.9 GF/s | 2.41x |
+| 177 x 512 | 37.4 GF/s | 109.4 GF/s | 2.92x |
+| 177 x 1024 | 52.7 GF/s | 108.1 GF/s | 2.05x |
+
+The simple correct cascade was then rerun three times on warm release servers
+(`evidence/avx512-panel-simple-run1.json` through `run3`). The transcript and
+answer remained exact: `What is the capital of France?` -> `The capital of
+France is Paris.` The generated speech was independently retranscribed by the
+native ASR server as exactly `The capital of France is Paris.`
+(`evidence/avx512-panel-tts-validation.json`,
+`evidence/avx512-panel-simple-cascade.wav`).
+
+| Stage, median of 3 | Previous round | This round | Improvement | Gap vs llama.cpp reference |
+| --- | ---: | ---: | ---: | ---: |
+| ASR, 1.792 s input | 1.818 s | 0.890 s | 2.04x | 1.27x |
+| Qwen3-0.6B answer | 0.943 s | 0.488 s | 1.93x | 1.96x |
+| Soprano TTS | 0.680 s | 0.335 s | 2.03x | 1.02x |
+| End-to-end cascade | 3.533 s | 1.725 s | 2.05x | 1.28x |
+
+**Updated batch-performance verdict:** the measured end-to-end cascade is now
+within the requested competitiveness band: 1.28x the previous llama.cpp
+reference total, better than the minimum 1.5x target and close to 1x. ASR and
+TTS are close to the reference stages; the remaining stage gap is dominated by
+the Qwen3 text LLM's prompt/decode path. This is still not a realtime-viability
+verdict: true causal ASR, endpointing and frame-incremental codec/vocoder
+output remain unimplemented.
+
+Important caveats:
+
+- These are warm-server engineering measurements, not `mrig ab` results.
+- The LLM improvement cannot be attributed to the host audio kernel, which the
+  text LLM does not use. In this round the GGUFs were placed in `/dev/shm`
+  because `/tmp` on the root filesystem showed severe full-IO pressure during
+  server startup; that removes storage/page-in noise but means the LLM delta
+  from earlier rounds is partly environmental. The llama.cpp reference numbers
+  are the earlier same-host measurements, so a refreshed reference run is still
+  needed for a publication-grade comparison.
+- On this run all three warm servers accepted `/v1/models` after about 4 s when
+  using tmpfs-backed model files. The kernel-cache measurement path was not
+  used: with a fresh cache it spent more than 100 s in standing measurements
+  without producing records in this environment.
 
 ## Artifact inventory
 
@@ -764,20 +827,21 @@ warm CPU servers plus the cascade client:
 
 ```sh
 cargo build --release -p magnitude-engine-cli
+# Optional but recommended on hosts where the model directory is a slow root
+# filesystem: copy the three model directories under /dev/shm/magnitude-models
+# and substitute that prefix below. The measured run used tmpfs-backed files.
 ./target/release/magnitude-engine --model /tmp/qwen3asr-models/Qwen3-ASR-Q8_0.gguf \
   --projector /tmp/qwen3asr-models/mmproj-Q8_0.gguf --device cpu \
-  --port 8098 --served-model qwen3asr --context-tokens 2048 \
-  --cache-dir /tmp/magnitude-kernel-cache
+  --port 8098 --served-model qwen3asr --context-tokens 2048
 ./target/release/magnitude-engine --model /tmp/qwen3text-models/Qwen3-0.6B-Q4_0.gguf \
-  --device cpu --port 8097 --served-model qwen3text --context-tokens 2048 \
-  --cache-dir /tmp/magnitude-kernel-cache
+  --device cpu --port 8097 --served-model qwen3text --context-tokens 2048
 ./target/release/magnitude-engine --model /tmp/soprano-models/Soprano-1.1-80M-Q8_0.gguf \
   --projector /tmp/soprano-models/mmproj-Soprano-1.1-80M-F16.gguf --device cpu \
-  --port 8099 --served-model soprano --method plain --context-tokens 1024 \
-  --cache-dir /tmp/magnitude-kernel-cache
+  --port 8099 --served-model soprano --method plain --context-tokens 1024
 python3 realtime_websocket_bench.py \
+  --input evidence/simple-question-input.wav \
   --runtime-label 'magnitude-engine release profile, CPU, warm persistent servers' \
-  --chunk-ms 1700
+  --chunk-ms 2000
 python3 realtime_websocket_bench.py --chunk-ms 1700 --pace-input \
   --output evidence/realtime-paced-cascade.wav \
   --report evidence/realtime-paced-cascade-report.json

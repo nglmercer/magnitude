@@ -1,0 +1,276 @@
+{
+  "runtime": "magnitude-engine release profile, CPU, warm persistent servers, streaming cascade",
+  "input": "/home/ubuntu/repos/magnitude/inference/experimental/audio/evidence/question-input.wav",
+  "input_audio": {
+    "sample_rate": 16000,
+    "channels": 1,
+    "sample_width": 2,
+    "seconds": 3.328,
+    "chunk_count": 4
+  },
+  "chunk_ms": 1000,
+  "pace_input": true,
+  "chunks_sent_at_seconds": [
+    1.0359243870007049,
+    2.0479847050009994,
+    3.050849482002377,
+    3.381556868000189
+  ],
+  "transcript_chunks": [
+    "What happened on?",
+    "July twenty-first.",
+    "1969.",
+    "Time."
+  ],
+  "transcript": "What happened on? July twenty-first. 1969. Time.",
+  "answer": {
+    "text": "On July 21, 1969, the United Nations General Assembly was held in New York, USA.",
+    "wall_seconds": 2.2924739699992642,
+    "usage": null,
+    "finish_reason": "streamed"
+  },
+  "spoken_text": "On July 21, 1969, the United Nations General Assembly was held in New York, USA.",
+  "speech_output": "/tmp/pace-1000.wav",
+  "speech_wav_bytes": 360492,
+  "speech_seconds": 5.632,
+  "asr_seconds": 5.105954415001179,
+  "tts_seconds": 2.320599999999999,
+  "post_asr_seconds": 4.3941265450012,
+  "first_audio_at_seconds": 9.49687668900151,
+  "first_audio_after_asr_seconds": 4.390390794000268,
+  "streaming_cascade": {
+    "tts_seconds": 2.320599999999999,
+    "first_audio_after_submission_seconds": 2.31902068900151,
+    "answer": "On July 21, 1969, the United Nations General Assembly was held in New York, USA.",
+    "sentences": [
+      {
+        "at_seconds": 7.177856,
+        "type": "tts_sentence_submitted",
+        "sentence": 1,
+        "text": "On July 21, 1969, the United Nations General Assembly was held in New York, USA."
+      }
+    ],
+    "sentence_count": 1,
+    "terminal_events": [
+      {
+        "at_seconds": 9.498456,
+        "type": "speech_completed",
+        "item": 1,
+        "audio_events": 1,
+        "input_tokens": 60,
+        "output_tokens": 90,
+        "prompt_ms": 152.457023,
+        "decode_ms": 1492.759274,
+        "time_to_first_token_ms": 156.239866
+      }
+    ],
+    "llm_seconds": 2.2924739699992642,
+    "llm_first_token_at_seconds": 5.667051109001477,
+    "pipeline_seconds": 4.390454750999197,
+    "first_audio_at_seconds": 9.49687668900151,
+    "audio_parts": 1
+  },
+  "total_seconds": 9.500612440002442,
+  "events": [
+    {
+      "at_seconds": 0.029755,
+      "type": "session_started",
+      "protocol": "magnitude.experimental.audio_realtime.v1",
+      "max_active_work": 4
+    },
+    {
+      "at_seconds": 1.037971,
+      "type": "transcription_started",
+      "chunk": 1
+    },
+    {
+      "at_seconds": 2.048826,
+      "type": "transcription_started",
+      "chunk": 2
+    },
+    {
+      "at_seconds": 2.18159,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": "What"
+    },
+    {
+      "at_seconds": 2.523449,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " happened"
+    },
+    {
+      "at_seconds": 2.675615,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " on"
+    },
+    {
+      "at_seconds": 2.822897,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": "?"
+    },
+    {
+      "at_seconds": 2.889832,
+      "type": "transcription_completed",
+      "chunk": 1,
+      "text": "What happened on?",
+      "input_tokens": 23,
+      "output_tokens": 8,
+      "prompt_ms": 226.150977,
+      "decode_ms": 984.281987,
+      "time_to_first_token_ms": 866.481784
+    },
+    {
+      "at_seconds": 3.051602,
+      "type": "transcription_started",
+      "chunk": 3
+    },
+    {
+      "at_seconds": 3.38228,
+      "type": "transcription_started",
+      "chunk": 4
+    },
+    {
+      "at_seconds": 3.996516,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": "July"
+    },
+    {
+      "at_seconds": 4.092944,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": " twenty"
+    },
+    {
+      "at_seconds": 4.503441,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": "-first"
+    },
+    {
+      "at_seconds": 4.584716,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": "."
+    },
+    {
+      "at_seconds": 4.684391,
+      "type": "transcription_delta",
+      "chunk": 3,
+      "text": "1"
+    },
+    {
+      "at_seconds": 4.684421,
+      "type": "transcription_delta",
+      "chunk": 4,
+      "text": "Time"
+    },
+    {
+      "at_seconds": 4.684448,
+      "type": "transcription_completed",
+      "chunk": 2,
+      "text": "July twenty-first.",
+      "input_tokens": 23,
+      "output_tokens": 8,
+      "prompt_ms": 221.300261,
+      "decode_ms": 1573.623601,
+      "time_to_first_token_ms": 1061.72113
+    },
+    {
+      "at_seconds": 4.757129,
+      "type": "transcription_delta",
+      "chunk": 3,
+      "text": "9"
+    },
+    {
+      "at_seconds": 4.757169,
+      "type": "transcription_delta",
+      "chunk": 4,
+      "text": "."
+    },
+    {
+      "at_seconds": 4.849936,
+      "type": "transcription_delta",
+      "chunk": 3,
+      "text": "6"
+    },
+    {
+      "at_seconds": 4.849977,
+      "type": "transcription_completed",
+      "chunk": 4,
+      "text": "Time.",
+      "input_tokens": 14,
+      "output_tokens": 6,
+      "prompt_ms": 325.124257,
+      "decode_ms": 431.375322,
+      "time_to_first_token_ms": 1036.220718
+    },
+    {
+      "at_seconds": 4.946008,
+      "type": "transcription_delta",
+      "chunk": 3,
+      "text": "9"
+    },
+    {
+      "at_seconds": 5.029495,
+      "type": "transcription_delta",
+      "chunk": 3,
+      "text": "."
+    },
+    {
+      "at_seconds": 5.104987,
+      "type": "transcription_completed",
+      "chunk": 3,
+      "text": "1969.",
+      "input_tokens": 23,
+      "output_tokens": 9,
+      "prompt_ms": 325.514486,
+      "decode_ms": 686.276421,
+      "time_to_first_token_ms": 1366.8255259999999
+    },
+    {
+      "at_seconds": 5.109069,
+      "type": "session_started",
+      "protocol": "magnitude.experimental.audio_realtime.v1",
+      "max_active_work": 4
+    },
+    {
+      "at_seconds": 5.667051,
+      "type": "llm_first_token"
+    },
+    {
+      "at_seconds": 7.177856,
+      "type": "tts_sentence_submitted",
+      "sentence": 1,
+      "text": "On July 21, 1969, the United Nations General Assembly was held in New York, USA."
+    },
+    {
+      "at_seconds": 7.178912,
+      "type": "speech_started",
+      "item": 1
+    },
+    {
+      "at_seconds": 9.496835,
+      "type": "speech_audio",
+      "item": 1,
+      "data": 480656,
+      "format": "wav",
+      "sample_rate": 32000
+    },
+    {
+      "at_seconds": 9.498456,
+      "type": "speech_completed",
+      "item": 1,
+      "audio_events": 1,
+      "input_tokens": 60,
+      "output_tokens": 90,
+      "prompt_ms": 152.457023,
+      "decode_ms": 1492.759274,
+      "time_to_first_token_ms": 156.239866
+    }
+  ]
+}

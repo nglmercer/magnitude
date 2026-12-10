@@ -430,6 +430,95 @@ first output audio about 0.7 s after input end. Closing that gap requires
 incremental/causal ASR state, endpointing, streaming/frame-level audio output
 and production-native kernels, not merely API polish.
 
+
+## Post-comparison implementation round
+
+After the first competitiveness verdict, three incremental changes were
+implemented in this branch:
+
+1. The shared host linear kernel used by the qwen3a encoder and the Soprano
+   Vocos decoder now has an AVX-512 path in addition to the AVX2/FMA and
+   scalar paths, selected by runtime CPU feature detection.
+2. `realtime_websocket_bench.py --stream-cascade` now streams LLM tokens over
+   SSE, splits the answer at sentence boundaries, overlaps up to four
+   realtime `speak` work items and reorders their WAV parts by item. This is
+   a real pipeline latency improvement, but it is still sentence-level
+   client orchestration, not frame-incremental vocoder output.
+3. `/v1/audio/realtime` now accepts `{"type":"cancel","item":N}` and
+   `{"type":"cancel"}`. Cancellation is best-effort: already queued events
+   can still be delivered before a terminal event, but the work slot is
+   immediately reusable.
+
+The simple correct cascade was rerun three times on the same warm release
+servers after the AVX-512 change (`evidence/avx-simple-run1.json` through
+`run3`). These are not `mrig ab` measurements, so the small LLM difference
+should be treated as noise/build-layout variance rather than proof of an LLM
+optimization; ASR and TTS are the stages that use the changed kernel.
+
+| Stage, median of 3 | Before | After | Improvement | Remaining gap vs llama.cpp |
+| --- | ---: | ---: | ---: | ---: |
+| ASR, 1.792 s input | 2.121 s | 1.818 s | 1.17x | 2.60x |
+| Qwen3-0.6B answer | 1.038 s | 0.943 s | 1.10x | 3.79x |
+| Soprano TTS | 0.781 s | 0.680 s | 1.15x | 2.07x |
+| End-to-end cascade | 3.926 s | 3.533 s | 1.11x | 2.62x |
+
+The output still transcribed `What is the capital of France?`, answered `The
+capital of France is Paris.`, and produced intelligible speech
+(`evidence/avx-simple-cascade.wav`). Thus the optimization is real but does
+not change the competitiveness verdict by itself: Magnitude remains roughly
+2.6x behind llama.cpp end-to-end on this batch cascade.
+
+The two-sentence streaming-cascade validation used
+`evidence/two-sentence-question.wav` and preserved the exact transcript and
+answer in both modes: `The capital of France is Paris. The famous landmark
+there is the Eiffel Tower.` Evidence: `evidence/two-sentence-sequential-report.json`,
+`evidence/two-sentence-streaming-report.json` and the corresponding WAVs.
+
+| Pipeline | First audio after ASR | Total wall |
+| --- | ---: | ---: |
+| Complete LLM answer, then TTS | 3.260 s | 8.848 s |
+| Streaming LLM, sentence-overlapped TTS | 2.344 s | 8.147 s |
+
+This validates the pipeline optimization end-to-end. Its limit is equally
+clear: first audio is still measured after complete ASR because the cascade
+waits for a final transcript, and each Soprano sentence is still emitted as a
+whole utterance. It improves perceived latency but does not implement causal
+ASR or frame-streaming TTS.
+
+Cancellation evidence is `evidence/realtime-cancel-probe.json`: the first long
+speech item was acknowledged as cancelled at 0.033 s, and a second speech item
+immediately reused the slot and completed at 0.675 s with a valid WAV event.
+
+A realtime-paced chunk-size probe was run with the streaming cascade on the
+3.328 s question input. Evidence: `evidence/realtime-paced-1000-report.json`,
+`1700`, `2000` and `2500` JSON reports, plus representative WAVs.
+
+| Chunk size | Total wall | First audio after ASR | Transcript boundary result |
+| ---: | ---: | ---: | --- |
+| 1000 ms | 9.501 s | 4.390 s | fragmented: trailing `Time.` artifact |
+| 1700 ms | 8.974 s | 3.644 s | fastest, but split `twenty? First` |
+| 2000 ms | 10.455 s | 4.840 s | words mostly correct, split before `1969` |
+| 2500 ms | 13.278 s | 7.411 s | preserves more context but highest latency |
+
+There is therefore no winning chunk size: about 1700 ms was the latency
+optimum in this probe, while larger chunks preserve more boundary context at
+much higher latency. This confirms the architectural conclusion rather than
+solving it: independent non-causal chunks cannot deliver true streaming ASR.
+The incorrect date answers in these reports are Qwen3-0.6B semantic failures,
+not ASR/TTS transport failures.
+
+Startup profiling also isolated the dominant fixed cost
+(`evidence/startup-cache-profile.json`). Without a kernel cache, the CLI's
+page-release probe took 5.423 s of a 6.06 s host-resolution measurement;
+actual engine resolution was about 0.625 s. With
+`--cache-dir /tmp/magnitude-kernel-cache`, the first run paid the one-time
+probe (6.71 s total), while the second run read the cached machine rate in
+0.000215 s and reached host resolution in 0.88 s. This is existing Magnitude
+cache behavior, not a new optimization: direct CLI startup measurements should
+pass a persistent cache directory, as the serving application already does
+through its configured data directory. It removes most of the startup gap for
+warm service creation, but does not affect steady-state inference speed.
+
 ## Artifact inventory
 
 All primary artifacts are below 1B parameters as packaged model families, with
@@ -565,8 +654,9 @@ Important interpretation:
    completed in 4.291 s after batch upload; the correct Qwen3-4B + Soprano
    cascade completed in 3.740 s. That is much faster completion than the unified
    models, but audio did not begin until the end of the batch pipeline in this
-   harness. A streaming LLM/sentence-level TTS cascade could reduce first-audio
-   latency, but that pipeline was not implemented here.
+   harness. Those external cascade measurements were made before the native
+   streaming sentence-level cascade existed; its measured result is in the
+   post-comparison implementation round above.
 5. **Reasoning quality is the semantic bottleneck, not ASR/TTS.** With
    reasoning off, both Qwen3-0.6B and Qwen3-1.7B hallucinated plausible-sounding
    but wrong answers. Qwen3-1.7B with reasoning enabled answered correctly in
@@ -648,9 +738,10 @@ viable sub-1B CPU TTS candidates measured here.
    deltas, concurrent work and complete-utterance speech events. LFM3-Audio
    still demonstrates the missing target architecture externally: causal
    streaming ASR and speech output through llama.cpp, with first output audio
-   about 0.7 s after the spoken input ends. Magnitude still lacks incremental
-   encoder state, endpointing/cancellation semantics and frame-incremental
-   codec/vocoder output.
+   about 0.7 s after the spoken input ends. Magnitude now has best-effort work
+   cancellation and sentence-overlapped cascade orchestration, but still lacks
+   incremental encoder state, endpointing and frame-incremental codec/vocoder
+   output.
 6. **Model selection is a latency/quality trade-off.** Qwen3-TTS is nominally
    sub-1B but impractical here; tiny-voca/Soprano/Pocket are much smaller and
    faster. LFM3-Audio is larger than the original sub-1B target but is the only
@@ -675,18 +766,27 @@ warm CPU servers plus the cascade client:
 cargo build --release -p magnitude-engine-cli
 ./target/release/magnitude-engine --model /tmp/qwen3asr-models/Qwen3-ASR-Q8_0.gguf \
   --projector /tmp/qwen3asr-models/mmproj-Q8_0.gguf --device cpu \
-  --port 8098 --served-model qwen3asr --context-tokens 2048
+  --port 8098 --served-model qwen3asr --context-tokens 2048 \
+  --cache-dir /tmp/magnitude-kernel-cache
 ./target/release/magnitude-engine --model /tmp/qwen3text-models/Qwen3-0.6B-Q4_0.gguf \
-  --device cpu --port 8097 --served-model qwen3text --context-tokens 2048
+  --device cpu --port 8097 --served-model qwen3text --context-tokens 2048 \
+  --cache-dir /tmp/magnitude-kernel-cache
 ./target/release/magnitude-engine --model /tmp/soprano-models/Soprano-1.1-80M-Q8_0.gguf \
   --projector /tmp/soprano-models/mmproj-Soprano-1.1-80M-F16.gguf --device cpu \
-  --port 8099 --served-model soprano --method plain --context-tokens 1024
+  --port 8099 --served-model soprano --method plain --context-tokens 1024 \
+  --cache-dir /tmp/magnitude-kernel-cache
 python3 realtime_websocket_bench.py \
   --runtime-label 'magnitude-engine release profile, CPU, warm persistent servers' \
   --chunk-ms 1700
 python3 realtime_websocket_bench.py --chunk-ms 1700 --pace-input \
   --output evidence/realtime-paced-cascade.wav \
   --report evidence/realtime-paced-cascade-report.json
+python3 realtime_websocket_bench.py --stream-cascade \
+  --input evidence/two-sentence-question.wav \
+  --output evidence/two-sentence-streaming.wav \
+  --report evidence/two-sentence-streaming-report.json
+python3 realtime_cancel_probe.py ws://127.0.0.1:8099/v1/audio/realtime?model=soprano \
+  > evidence/realtime-cancel-probe.json
 ```
 
 ## Reproduction entry points
@@ -701,7 +801,9 @@ python3 realtime_websocket_bench.py --chunk-ms 1700 --pace-input \
 - `lfm25_server_bench.py` measures the custom LFM2.5 liquid-audio server.
 - `cascade_voice_bench.py` measures semantic ASR -> LLM -> TTS voice-chat cascades.
 - `realtime_websocket_bench.py` measures the native experimental websocket
-  chunked-ASR -> text-LLM -> Soprano cascade and records ordered event timings.
+  chunked-ASR -> text-LLM -> Soprano cascade and records ordered event timings;
+  `--stream-cascade` overlaps streaming LLM sentences with TTS work items.
+- `realtime_cancel_probe.py` validates realtime work cancellation and slot reuse.
 - `engine/families/llama/examples/qwen3vl_inspect.rs` validates experimental
   Magnitude recognition of the Qwen3-ASR decoder backbone and strict audio
   binding when given the mmproj header.

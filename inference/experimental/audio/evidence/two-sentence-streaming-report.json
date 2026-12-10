@@ -1,0 +1,293 @@
+{
+  "runtime": "magnitude release avx512 streaming sentences",
+  "input": "/tmp/two-sentence-question.wav",
+  "input_audio": {
+    "sample_rate": 32000,
+    "channels": 1,
+    "sample_width": 2,
+    "seconds": 6.4,
+    "chunk_count": 1
+  },
+  "chunk_ms": 6500,
+  "pace_input": false,
+  "chunks_sent_at_seconds": [
+    0.02257404299962218
+  ],
+  "transcript_chunks": [
+    "Name the capital of France. The name of famous landmark there. Use exactly two separate sentences."
+  ],
+  "transcript": "Name the capital of France. The name of famous landmark there. Use exactly two separate sentences.",
+  "answer": {
+    "text": "The capital of France is Paris. The famous landmark there is the Eiffel Tower.",
+    "wall_seconds": 2.020799210000405,
+    "usage": null,
+    "finish_reason": "streamed"
+  },
+  "spoken_text": "The capital of France is Paris. The famous landmark there is the Eiffel Tower.",
+  "speech_output": "/tmp/avx-two-stream.wav",
+  "speech_wav_bytes": 286764,
+  "speech_seconds": 4.48,
+  "asr_seconds": 5.105038191002677,
+  "tts_seconds": 2.1404270000000007,
+  "post_asr_seconds": 3.0414748589973897,
+  "first_audio_at_seconds": 7.449620901999879,
+  "first_audio_after_asr_seconds": 2.343610058000195,
+  "streaming_cascade": {
+    "tts_seconds": 2.1404270000000007,
+    "first_audio_after_submission_seconds": 1.4442589019998788,
+    "answer": "The capital of France is Paris. The famous landmark there is the Eiffel Tower.",
+    "sentences": [
+      {
+        "at_seconds": 6.005362,
+        "type": "tts_sentence_submitted",
+        "sentence": 1,
+        "text": "The capital of France is Paris."
+      },
+      {
+        "at_seconds": 6.93298,
+        "type": "tts_sentence_submitted",
+        "sentence": 2,
+        "text": "The famous landmark there is the Eiffel Tower."
+      }
+    ],
+    "sentence_count": 2,
+    "terminal_events": [
+      {
+        "at_seconds": 7.450162,
+        "type": "speech_completed",
+        "item": 1,
+        "audio_events": 1,
+        "input_tokens": 24,
+        "output_tokens": 31,
+        "prompt_ms": 75.513101,
+        "decode_ms": 1115.553535,
+        "time_to_first_token_ms": 77.89478299999999
+      },
+      {
+        "at_seconds": 8.145789,
+        "type": "speech_completed",
+        "item": 2,
+        "audio_events": 1,
+        "input_tokens": 32,
+        "output_tokens": 43,
+        "prompt_ms": 91.719951,
+        "decode_ms": 767.141993,
+        "time_to_first_token_ms": 141.001251
+      }
+    ],
+    "llm_seconds": 2.020799210000405,
+    "llm_first_token_at_seconds": 5.648419552999258,
+    "pipeline_seconds": 3.038329227001668,
+    "first_audio_at_seconds": 7.449620901999879,
+    "audio_parts": 2
+  },
+  "total_seconds": 8.147485702997074,
+  "events": [
+    {
+      "at_seconds": 0.016123,
+      "type": "session_started",
+      "protocol": "magnitude.experimental.audio_realtime.v1",
+      "max_active_work": 4
+    },
+    {
+      "at_seconds": 0.024587,
+      "type": "transcription_started",
+      "chunk": 1
+    },
+    {
+      "at_seconds": 3.874442,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": "Name"
+    },
+    {
+      "at_seconds": 3.935491,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " the"
+    },
+    {
+      "at_seconds": 3.986042,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " capital"
+    },
+    {
+      "at_seconds": 4.051715,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " of"
+    },
+    {
+      "at_seconds": 4.110099,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " France"
+    },
+    {
+      "at_seconds": 4.179096,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": "."
+    },
+    {
+      "at_seconds": 4.237927,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " The"
+    },
+    {
+      "at_seconds": 4.300876,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " name"
+    },
+    {
+      "at_seconds": 4.358124,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " of"
+    },
+    {
+      "at_seconds": 4.413827,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " famous"
+    },
+    {
+      "at_seconds": 4.494671,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " landmark"
+    },
+    {
+      "at_seconds": 4.556347,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " there"
+    },
+    {
+      "at_seconds": 4.633496,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": "."
+    },
+    {
+      "at_seconds": 4.690649,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " Use"
+    },
+    {
+      "at_seconds": 4.767065,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " exactly"
+    },
+    {
+      "at_seconds": 4.849107,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " two"
+    },
+    {
+      "at_seconds": 4.913907,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " separate"
+    },
+    {
+      "at_seconds": 4.983363,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " sentences"
+    },
+    {
+      "at_seconds": 5.047007,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": "."
+    },
+    {
+      "at_seconds": 5.10545,
+      "type": "transcription_completed",
+      "chunk": 1,
+      "text": "Name the capital of France. The name of famous landmark there. Use exactly two separate sentences.",
+      "input_tokens": 93,
+      "output_tokens": 23,
+      "prompt_ms": 527.72991,
+      "decode_ms": 1416.437959,
+      "time_to_first_token_ms": 3663.9706050000004
+    },
+    {
+      "at_seconds": 5.108444,
+      "type": "session_started",
+      "protocol": "magnitude.experimental.audio_realtime.v1",
+      "max_active_work": 4
+    },
+    {
+      "at_seconds": 5.64842,
+      "type": "llm_first_token"
+    },
+    {
+      "at_seconds": 6.005362,
+      "type": "tts_sentence_submitted",
+      "sentence": 1,
+      "text": "The capital of France is Paris."
+    },
+    {
+      "at_seconds": 6.006123,
+      "type": "speech_started",
+      "item": 1
+    },
+    {
+      "at_seconds": 6.93298,
+      "type": "tts_sentence_submitted",
+      "sentence": 2,
+      "text": "The famous landmark there is the Eiffel Tower."
+    },
+    {
+      "at_seconds": 6.933356,
+      "type": "speech_started",
+      "item": 2
+    },
+    {
+      "at_seconds": 7.449603,
+      "type": "speech_audio",
+      "item": 1,
+      "data": 158440,
+      "format": "wav",
+      "sample_rate": 32000
+    },
+    {
+      "at_seconds": 7.450162,
+      "type": "speech_completed",
+      "item": 1,
+      "audio_events": 1,
+      "input_tokens": 24,
+      "output_tokens": 31,
+      "prompt_ms": 75.513101,
+      "decode_ms": 1115.553535,
+      "time_to_first_token_ms": 77.89478299999999
+    },
+    {
+      "at_seconds": 8.145066,
+      "type": "speech_audio",
+      "item": 2,
+      "data": 223976,
+      "format": "wav",
+      "sample_rate": 32000
+    },
+    {
+      "at_seconds": 8.145789,
+      "type": "speech_completed",
+      "item": 2,
+      "audio_events": 1,
+      "input_tokens": 32,
+      "output_tokens": 43,
+      "prompt_ms": 91.719951,
+      "decode_ms": 767.141993,
+      "time_to_first_token_ms": 141.001251
+    }
+  ]
+}

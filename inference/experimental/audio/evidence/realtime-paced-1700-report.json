@@ -1,0 +1,222 @@
+{
+  "runtime": "magnitude-engine release profile, CPU, warm persistent servers, streaming cascade",
+  "input": "/home/ubuntu/repos/magnitude/inference/experimental/audio/evidence/question-input.wav",
+  "input_audio": {
+    "sample_rate": 16000,
+    "channels": 1,
+    "sample_width": 2,
+    "seconds": 3.328,
+    "chunk_count": 2
+  },
+  "chunk_ms": 1700,
+  "pace_input": true,
+  "chunks_sent_at_seconds": [
+    1.7302471539987891,
+    3.3602805159971467
+  ],
+  "transcript_chunks": [
+    "What happened on July twenty?",
+    "First, nineteen sixty-nine."
+  ],
+  "transcript": "What happened on July twenty? First, nineteen sixty-nine.",
+  "answer": {
+    "text": "On July 29, 1969, the United States entered World War II.",
+    "wall_seconds": 2.0287227370026812,
+    "usage": null,
+    "finish_reason": "streamed"
+  },
+  "spoken_text": "On July 29, 1969, the United States entered World War II.",
+  "speech_output": "/tmp/pace-1700.wav",
+  "speech_wav_bytes": 274476,
+  "speech_seconds": 4.288,
+  "asr_seconds": 5.326075072000094,
+  "tts_seconds": 1.7955810000000003,
+  "post_asr_seconds": 3.6472487239989277,
+  "first_audio_at_seconds": 8.970659468999656,
+  "first_audio_after_asr_seconds": 3.6440357489991584,
+  "streaming_cascade": {
+    "tts_seconds": 1.7955810000000003,
+    "first_audio_after_submission_seconds": 1.794149468999656,
+    "answer": "On July 29, 1969, the United States entered World War II.",
+    "sentences": [
+      {
+        "at_seconds": 7.17651,
+        "type": "tts_sentence_submitted",
+        "sentence": 1,
+        "text": "On July 29, 1969, the United States entered World War II."
+      }
+    ],
+    "sentence_count": 1,
+    "terminal_events": [
+      {
+        "at_seconds": 8.972091,
+        "type": "speech_completed",
+        "item": 1,
+        "audio_events": 1,
+        "input_tokens": 44,
+        "output_tokens": 69,
+        "prompt_ms": 93.879364,
+        "decode_ms": 1218.491724,
+        "time_to_first_token_ms": 96.641817
+      }
+    ],
+    "llm_seconds": 2.0287227370026812,
+    "llm_first_token_at_seconds": 5.975956493999547,
+    "pipeline_seconds": 3.644000000000233,
+    "first_audio_at_seconds": 8.970659468999656,
+    "audio_parts": 1
+  },
+  "total_seconds": 8.973872443999426,
+  "events": [
+    {
+      "at_seconds": 0.019907,
+      "type": "session_started",
+      "protocol": "magnitude.experimental.audio_realtime.v1",
+      "max_active_work": 4
+    },
+    {
+      "at_seconds": 1.731325,
+      "type": "transcription_started",
+      "chunk": 1
+    },
+    {
+      "at_seconds": 3.179272,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": "What"
+    },
+    {
+      "at_seconds": 3.27674,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " happened"
+    },
+    {
+      "at_seconds": 3.347237,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " on"
+    },
+    {
+      "at_seconds": 3.36101,
+      "type": "transcription_started",
+      "chunk": 2
+    },
+    {
+      "at_seconds": 3.448023,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " July"
+    },
+    {
+      "at_seconds": 3.543543,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " twenty"
+    },
+    {
+      "at_seconds": 3.833316,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": "?"
+    },
+    {
+      "at_seconds": 3.922252,
+      "type": "transcription_completed",
+      "chunk": 1,
+      "text": "What happened on July twenty?",
+      "input_tokens": 32,
+      "output_tokens": 10,
+      "prompt_ms": 232.473941,
+      "decode_ms": 953.869351,
+      "time_to_first_token_ms": 1236.416751
+    },
+    {
+      "at_seconds": 4.884136,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": "First"
+    },
+    {
+      "at_seconds": 4.949724,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": ","
+    },
+    {
+      "at_seconds": 5.036323,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": " nineteen"
+    },
+    {
+      "at_seconds": 5.121998,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": " sixty"
+    },
+    {
+      "at_seconds": 5.197875,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": "-nine"
+    },
+    {
+      "at_seconds": 5.262743,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": "."
+    },
+    {
+      "at_seconds": 5.326037,
+      "type": "transcription_completed",
+      "chunk": 2,
+      "text": "First, nineteen sixty-nine.",
+      "input_tokens": 31,
+      "output_tokens": 10,
+      "prompt_ms": 200.44752,
+      "decode_ms": 662.405296,
+      "time_to_first_token_ms": 1302.20506
+    },
+    {
+      "at_seconds": 5.329107,
+      "type": "session_started",
+      "protocol": "magnitude.experimental.audio_realtime.v1",
+      "max_active_work": 4
+    },
+    {
+      "at_seconds": 5.975956,
+      "type": "llm_first_token"
+    },
+    {
+      "at_seconds": 7.17651,
+      "type": "tts_sentence_submitted",
+      "sentence": 1,
+      "text": "On July 29, 1969, the United States entered World War II."
+    },
+    {
+      "at_seconds": 7.177273,
+      "type": "speech_started",
+      "item": 1
+    },
+    {
+      "at_seconds": 8.970639,
+      "type": "speech_audio",
+      "item": 1,
+      "data": 365968,
+      "format": "wav",
+      "sample_rate": 32000
+    },
+    {
+      "at_seconds": 8.972091,
+      "type": "speech_completed",
+      "item": 1,
+      "audio_events": 1,
+      "input_tokens": 44,
+      "output_tokens": 69,
+      "prompt_ms": 93.879364,
+      "decode_ms": 1218.491724,
+      "time_to_first_token_ms": 96.641817
+    }
+  ]
+}

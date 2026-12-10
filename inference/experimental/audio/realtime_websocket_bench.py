@@ -6,12 +6,14 @@ import asyncio
 import base64
 import io
 import json
+import re
 import time
 import wave
 import urllib.request
 from pathlib import Path
 
 import websockets
+import aiohttp
 
 
 def wav_chunks(path: Path, chunk_ms: int) -> tuple[list[bytes], dict]:
@@ -58,11 +60,11 @@ def clean_event(event: dict, started: float) -> dict:
     return result
 
 
-def chat_answer(url: str, question: str) -> dict:
+def chat_answer(url: str, question: str, system_prompt: str) -> dict:
     body = json.dumps({
         "model": "qwen3text",
         "messages": [
-            {"role": "system", "content": "Answer briefly and factually in one spoken sentence."},
+            {"role": "system", "content": system_prompt},
             {"role": "user", "content": question + " /no_think"},
         ],
         "max_tokens": 96,
@@ -138,6 +140,181 @@ async def speak(url: str, text: str, events: list[dict], started: float) -> byte
                 raise RuntimeError(f"TTS error: {event}")
 
 
+def combine_wav_parts(parts: list[bytes]) -> bytes:
+    if not parts:
+        return b""
+    params = None
+    pcm_parts = []
+    for data in parts:
+        with wave.open(io.BytesIO(data), "rb") as source:
+            current = (source.getnchannels(), source.getsampwidth(), source.getframerate())
+            if params is None:
+                params = current
+            elif current != params:
+                raise ValueError("cannot combine WAV parts with different audio parameters")
+            pcm_parts.append(source.readframes(source.getnframes()))
+    out = io.BytesIO()
+    channels, width, rate = params
+    with wave.open(out, "wb") as target:
+        target.setnchannels(channels)
+        target.setsampwidth(width)
+        target.setframerate(rate)
+        for pcm in pcm_parts:
+            target.writeframes(pcm)
+    return out.getvalue()
+
+
+def pop_sentence(buffer: str, final: bool = False) -> tuple[str | None, str]:
+    match = re.search(r"[.!?](?:\s+|$)", buffer)
+    if match:
+        end = match.end()
+        sentence = buffer[:end].strip()
+        return (sentence or None), buffer[end:]
+    if final and buffer.strip():
+        return buffer.strip(), ""
+    return None, buffer
+
+
+async def stream_answer_and_speak(
+    llm_url: str,
+    tts_url: str,
+    question: str,
+    system_prompt: str,
+    events: list[dict],
+    started: float,
+) -> dict:
+    """Stream LLM tokens and overlap sentence-level TTS jobs on one realtime socket."""
+    audio_parts: dict[int, bytearray] = {}
+    terminal: dict[int, dict] = {}
+    first_audio_at = None
+    active = 0
+    submitted = 0
+    sentence_events = []
+    condition = asyncio.Condition()
+
+    async with websockets.connect(tts_url, max_size=40 * 1024 * 1024) as socket:
+        async def reader() -> None:
+            nonlocal first_audio_at, active
+            while True:
+                event = json.loads(await socket.recv())
+                timed_event = clean_event(event, started)
+                events.append(timed_event)
+                kind = event.get("type")
+                if kind == "speech_audio":
+                    if first_audio_at is None:
+                        first_audio_at = time.perf_counter() - started
+                    audio_parts.setdefault(int(event["item"]), bytearray()).extend(base64.b64decode(event["data"]))
+                elif kind in ("speech_completed", "speech_error"):
+                    terminal[int(event["item"])] = timed_event
+                    async with condition:
+                        active = max(0, active - 1)
+                        condition.notify_all()
+
+        reader_task = asyncio.create_task(reader())
+
+        async def send_sentence(text: str) -> None:
+            nonlocal active, submitted
+            async with condition:
+                await condition.wait_for(lambda: active < 4)
+                active += 1
+            submitted += 1
+            await socket.send(json.dumps({"type": "speak", "text": text}))
+            record = {
+                "at_seconds": round(time.perf_counter() - started, 6),
+                "type": "tts_sentence_submitted",
+                "sentence": submitted,
+                "text": text,
+            }
+            sentence_events.append(record)
+            events.append(record)
+
+        body = {
+            "model": "qwen3text",
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": question + " /no_think"},
+            ],
+            "max_tokens": 128,
+            "temperature": 0,
+            "stream": True,
+        }
+        answer = ""
+        buffer = ""
+        llm_started = time.perf_counter()
+        first_llm_token_at = None
+        async with aiohttp.ClientSession() as http:
+            async with http.post(llm_url, json=body) as response:
+                if response.status != 200:
+                    raise RuntimeError(f"streaming LLM failed {response.status}: {await response.text()}")
+                async for raw_line in response.content:
+                    line = raw_line.decode("utf-8", "replace").strip()
+                    if not line.startswith("data:"):
+                        continue
+                    payload = line[5:].strip()
+                    if payload == "[DONE]":
+                        break
+                    chunk = json.loads(payload)
+                    delta = chunk.get("choices", [{}])[0].get("delta", {})
+                    token = delta.get("content")
+                    if not token:
+                        continue
+                    if first_llm_token_at is None:
+                        first_llm_token_at = time.perf_counter() - started
+                        events.append({
+                            "at_seconds": round(first_llm_token_at, 6),
+                            "type": "llm_first_token",
+                        })
+                    answer += token
+                    buffer += token
+                    while True:
+                        sentence, buffer = pop_sentence(buffer)
+                        if sentence is None:
+                            break
+                        await send_sentence(sentence)
+        while True:
+            sentence, buffer = pop_sentence(buffer, final=True)
+            if sentence is None:
+                break
+            await send_sentence(sentence)
+        llm_done = time.perf_counter()
+        if submitted:
+            async with condition:
+                await condition.wait_for(lambda: len(terminal) >= submitted)
+        done = time.perf_counter()
+        reader_task.cancel()
+        try:
+            await reader_task
+        except (asyncio.CancelledError, websockets.exceptions.ConnectionClosed):
+            pass
+
+    errors = [event for event in terminal.values() if event.get("type") == "speech_error"]
+    if errors:
+        raise RuntimeError(f"TTS sentence errors: {errors}")
+    ordered_parts = [bytes(audio_parts[item]) for item in sorted(audio_parts)]
+    submitted_at = [event["at_seconds"] for event in sentence_events]
+    completed_at = [event["at_seconds"] for event in terminal.values() if "at_seconds" in event]
+    tts_seconds = max(completed_at) - min(submitted_at) if submitted_at and completed_at else 0.0
+    first_submitted_at = min(submitted_at) if submitted_at else None
+    return {
+        "tts_seconds": tts_seconds,
+        "first_audio_after_submission_seconds": (
+            first_audio_at - first_submitted_at
+            if first_audio_at is not None and first_submitted_at is not None
+            else None
+        ),
+        "answer": answer.strip(),
+        "audio": combine_wav_parts(ordered_parts),
+        "sentences": sentence_events,
+        "sentence_count": submitted,
+        "terminal_events": [terminal[item] for item in sorted(terminal)],
+        "llm_seconds": llm_done - llm_started,
+        "llm_first_token_at_seconds": first_llm_token_at,
+        "pipeline_seconds": done - llm_started,
+        "first_audio_at_seconds": first_audio_at,
+        "audio_parts": len(ordered_parts),
+    }
+
+
 async def run(args: argparse.Namespace) -> dict:
     started = time.perf_counter()
     chunks, input_info = wav_chunks(args.input, args.chunk_ms)
@@ -148,15 +325,49 @@ async def run(args: argparse.Namespace) -> dict:
     transcript = " ".join(piece.strip() for piece in pieces if piece.strip())
     answer = None
     spoken_text = transcript
-    if args.llm_url and transcript:
-        answer = chat_answer(args.llm_url, transcript)
-        spoken_text = answer["text"]
-    speech_started = time.perf_counter()
+    streaming = None
+    tts_elapsed = 0.0
     wav = b""
-    if args.tts_url and spoken_text:
-        wav = await speak(args.tts_url, spoken_text, events, started)
-        args.output.write_bytes(wav)
+    if args.stream_cascade:
+        if args.llm_url and args.tts_url and transcript:
+            streaming = await stream_answer_and_speak(
+                args.llm_url,
+                args.tts_url,
+                transcript,
+                args.system_prompt,
+                events,
+                started,
+            )
+            spoken_text = streaming["answer"]
+            answer = {
+                "text": spoken_text,
+                "wall_seconds": streaming["llm_seconds"],
+                "usage": None,
+                "finish_reason": "streamed",
+            }
+            wav = streaming["audio"]
+            args.output.write_bytes(wav)
+    else:
+        if args.llm_url and transcript:
+            answer = chat_answer(args.llm_url, transcript, args.system_prompt)
+            spoken_text = answer["text"]
+        if args.tts_url and spoken_text:
+            speech_started = time.perf_counter()
+            wav = await speak(args.tts_url, spoken_text, events, started)
+            tts_elapsed = time.perf_counter() - speech_started
+            args.output.write_bytes(wav)
     done = time.perf_counter()
+    streaming_summary = None
+    if streaming is not None:
+        streaming_summary = {key: value for key, value in streaming.items() if key != "audio"}
+    if streaming is not None:
+        tts_elapsed = streaming["tts_seconds"]
+    asr_at = asr_done - started
+    first_audio_at = None
+    if streaming is not None:
+        first_audio_at = streaming["first_audio_at_seconds"]
+    else:
+        first_audio_at = next((event["at_seconds"] for event in events if event.get("type") == "speech_audio"), None)
     return {
         "runtime": args.runtime_label,
         "input": str(args.input),
@@ -172,7 +383,11 @@ async def run(args: argparse.Namespace) -> dict:
         "speech_wav_bytes": len(wav),
         "speech_seconds": wav_bytes_seconds(wav),
         "asr_seconds": asr_done - asr_started,
-        "tts_seconds": done - speech_started if wav else 0,
+        "tts_seconds": tts_elapsed,
+        "post_asr_seconds": done - asr_done,
+        "first_audio_at_seconds": first_audio_at,
+        "first_audio_after_asr_seconds": first_audio_at - asr_at if first_audio_at is not None else None,
+        "streaming_cascade": streaming_summary,
         "total_seconds": done - started,
         "events": events,
     }
@@ -189,6 +404,8 @@ def main() -> None:
     parser.add_argument("--chunk-ms", type=int, default=1600)
     parser.add_argument("--runtime-label", default="magnitude-engine local server, build unspecified")
     parser.add_argument("--pace-input", action="store_true", help="send each chunk only after its own audio duration has elapsed")
+    parser.add_argument("--stream-cascade", action="store_true", help="stream LLM tokens and overlap sentence-level TTS jobs")
+    parser.add_argument("--system-prompt", default="Answer briefly and factually in one spoken sentence.")
     args = parser.parse_args()
     result = asyncio.run(run(args))
     args.report.write_text(json.dumps(result, indent=2))

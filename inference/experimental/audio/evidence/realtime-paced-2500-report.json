@@ -1,0 +1,228 @@
+{
+  "runtime": "magnitude-engine release profile, CPU, warm persistent servers, streaming cascade",
+  "input": "/home/ubuntu/repos/magnitude/inference/experimental/audio/evidence/question-input.wav",
+  "input_audio": {
+    "sample_rate": 16000,
+    "channels": 1,
+    "sample_width": 2,
+    "seconds": 3.328,
+    "chunk_count": 2
+  },
+  "chunk_ms": 2500,
+  "pace_input": true,
+  "chunks_sent_at_seconds": [
+    2.5289759840015904,
+    3.363925550998829
+  ],
+  "transcript_chunks": [
+    "What happened on July twenty-first, nineteen.",
+    "Sixty-nine."
+  ],
+  "transcript": "What happened on July twenty-first, nineteen. Sixty-nine.",
+  "answer": {
+    "text": "On July 21, 1969, the United States declared a national holiday, which was later recognized as a national day of mourning for the person who died in the war.",
+    "wall_seconds": 3.396104119998199,
+    "usage": null,
+    "finish_reason": "streamed"
+  },
+  "spoken_text": "On July 21, 1969, the United States declared a national holiday, which was later recognized as a national day of mourning for the person who died in the war.",
+  "speech_output": "/tmp/pace-2500.wav",
+  "speech_wav_bytes": 573484,
+  "speech_seconds": 8.96,
+  "asr_seconds": 5.852940507997118,
+  "tts_seconds": 4.3065169999999995,
+  "post_asr_seconds": 7.424469380999653,
+  "first_audio_at_seconds": 13.264511164001306,
+  "first_audio_after_asr_seconds": 7.411074285002542,
+  "streaming_cascade": {
+    "tts_seconds": 4.3065169999999995,
+    "first_audio_after_submission_seconds": 4.2976861640013055,
+    "answer": "On July 21, 1969, the United States declared a national holiday, which was later recognized as a national day of mourning for the person who died in the war.",
+    "sentences": [
+      {
+        "at_seconds": 8.966825,
+        "type": "tts_sentence_submitted",
+        "sentence": 1,
+        "text": "On July 21, 1969, the United States declared a national holiday, which was later recognized as a national day of mourning for the person who died in the war."
+      }
+    ],
+    "sentence_count": 1,
+    "terminal_events": [
+      {
+        "at_seconds": 13.273342,
+        "type": "speech_completed",
+        "item": 1,
+        "audio_events": 1,
+        "input_tokens": 110,
+        "output_tokens": 142,
+        "prompt_ms": 166.617293,
+        "decode_ms": 2762.722039,
+        "time_to_first_token_ms": 169.522661
+      }
+    ],
+    "llm_seconds": 3.396104119998199,
+    "llm_first_token_at_seconds": 6.491023940001469,
+    "pipeline_seconds": 7.418442441998195,
+    "first_audio_at_seconds": 13.264511164001306,
+    "audio_parts": 1
+  },
+  "total_seconds": 13.277906259998417,
+  "events": [
+    {
+      "at_seconds": 0.019197,
+      "type": "session_started",
+      "protocol": "magnitude.experimental.audio_realtime.v1",
+      "max_active_work": 4
+    },
+    {
+      "at_seconds": 2.529949,
+      "type": "transcription_started",
+      "chunk": 1
+    },
+    {
+      "at_seconds": 3.364605,
+      "type": "transcription_started",
+      "chunk": 2
+    },
+    {
+      "at_seconds": 5.017684,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": "Six"
+    },
+    {
+      "at_seconds": 5.132826,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": "ty"
+    },
+    {
+      "at_seconds": 5.132862,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": "What"
+    },
+    {
+      "at_seconds": 5.22088,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": "-nine"
+    },
+    {
+      "at_seconds": 5.220927,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " happened"
+    },
+    {
+      "at_seconds": 5.33373,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": "."
+    },
+    {
+      "at_seconds": 5.333781,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " on"
+    },
+    {
+      "at_seconds": 5.40065,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " July"
+    },
+    {
+      "at_seconds": 5.4007,
+      "type": "transcription_completed",
+      "chunk": 2,
+      "text": "Sixty-nine.",
+      "input_tokens": 21,
+      "output_tokens": 8,
+      "prompt_ms": 321.788192,
+      "decode_ms": 933.595713,
+      "time_to_first_token_ms": 1103.359966
+    },
+    {
+      "at_seconds": 5.466362,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " twenty"
+    },
+    {
+      "at_seconds": 5.54534,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": "-first"
+    },
+    {
+      "at_seconds": 5.615558,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": ","
+    },
+    {
+      "at_seconds": 5.700211,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " nineteen"
+    },
+    {
+      "at_seconds": 5.771119,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": "."
+    },
+    {
+      "at_seconds": 5.852853,
+      "type": "transcription_completed",
+      "chunk": 1,
+      "text": "What happened on July twenty-first, nineteen.",
+      "input_tokens": 43,
+      "output_tokens": 13,
+      "prompt_ms": 354.483366,
+      "decode_ms": 978.353505,
+      "time_to_first_token_ms": 2344.0785330000003
+    },
+    {
+      "at_seconds": 5.855814,
+      "type": "session_started",
+      "protocol": "magnitude.experimental.audio_realtime.v1",
+      "max_active_work": 4
+    },
+    {
+      "at_seconds": 6.491024,
+      "type": "llm_first_token"
+    },
+    {
+      "at_seconds": 8.966825,
+      "type": "tts_sentence_submitted",
+      "sentence": 1,
+      "text": "On July 21, 1969, the United States declared a national holiday, which was later recognized as a national day of mourning for the person who died in the war."
+    },
+    {
+      "at_seconds": 8.967277,
+      "type": "speech_started",
+      "item": 1
+    },
+    {
+      "at_seconds": 13.264489,
+      "type": "speech_audio",
+      "item": 1,
+      "data": 764648,
+      "format": "wav",
+      "sample_rate": 32000
+    },
+    {
+      "at_seconds": 13.273342,
+      "type": "speech_completed",
+      "item": 1,
+      "audio_events": 1,
+      "input_tokens": 110,
+      "output_tokens": 142,
+      "prompt_ms": 166.617293,
+      "decode_ms": 2762.722039,
+      "time_to_first_token_ms": 169.522661
+    }
+  ]
+}

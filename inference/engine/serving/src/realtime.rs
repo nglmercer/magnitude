@@ -5,7 +5,8 @@
 //! Chunks are transcribed concurrently and their token deltas stream back as
 //! they are published. The same connection can submit text for synthesized
 //! speech; Soprano emits its complete utterance as one audio event because its
-//! Vocos decoder is whole-utterance by design.
+//! Vocos decoder is whole-utterance by design. Work items can be cancelled
+//! best-effort by item or all at once.
 
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::extract::{Query, State};
@@ -17,6 +18,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use tokio::sync::mpsc;
 use tokio::task::JoinHandle;
+use std::collections::HashMap;
 
 use crate::chat::{
     self, ChatCompletionRequest, ChatContentPartRequest, ChatContentRequest, ChatMessageRequest,
@@ -47,12 +49,16 @@ enum ClientEvent {
         text: String,
         model: Option<String>,
     },
+    /// Best-effort cancellation of one work item, or of every active item when
+    /// `item` is absent. Events already queued by a finished item may still be
+    /// delivered before its terminal event.
+    Cancel { item: Option<u64> },
     Close,
 }
 
 enum WorkEvent {
     Event(Value),
-    Finished,
+    Finished(u64),
 }
 
 pub async fn audio_realtime_websocket(
@@ -78,7 +84,7 @@ async fn serve(socket: WebSocket, state: Serving, query: RealtimeQuery) {
     let (events, mut receiver) = mpsc::channel::<WorkEvent>(64);
     let mut active = 0usize;
     let mut next_item = 1u64;
-    let mut handles: Vec<JoinHandle<()>> = Vec::new();
+    let mut handles: HashMap<u64, JoinHandle<()>> = HashMap::new();
     if query.model.as_deref().is_none_or(str::is_empty) {
         let _ = send_json(
             &mut writer,
@@ -128,6 +134,39 @@ async fn serve(socket: WebSocket, state: Serving, query: RealtimeQuery) {
                         if matches!(event, ClientEvent::Close) {
                             break;
                         }
+                        if let ClientEvent::Cancel { item } = event {
+                            let response = if let Some(item) = item {
+                                if let Some(handle) = handles.remove(&item) {
+                                    handle.abort();
+                                    active = active.saturating_sub(1);
+                                    json!({
+                                        "type": "work_cancelled",
+                                        "item": item,
+                                    })
+                                } else {
+                                    json!({
+                                        "type": "error",
+                                        "error": "realtime work item is not active",
+                                        "item": item,
+                                    })
+                                }
+                            } else {
+                                let count = handles.len();
+                                for (_, handle) in handles.drain() {
+                                    handle.abort();
+                                }
+                                active = 0;
+                                json!({
+                                    "type": "work_cancelled",
+                                    "all": true,
+                                    "cancelled": count,
+                                })
+                            };
+                            if !send_json(&mut writer, response).await {
+                                break;
+                            }
+                            continue;
+                        }
                         if active >= MAX_ACTIVE_WORK {
                             if !send_json(&mut writer, json!({
                                 "type": "error",
@@ -163,9 +202,9 @@ async fn serve(socket: WebSocket, state: Serving, query: RealtimeQuery) {
                                     events.clone(),
                                 ))
                             }
-                            ClientEvent::Close => unreachable!(),
+                            ClientEvent::Cancel { .. } | ClientEvent::Close => unreachable!(),
                         };
-                        handles.push(handle);
+                        handles.insert(id, handle);
                     }
                     Message::Binary(_) => {
                         if !send_json(&mut writer, json!({
@@ -186,13 +225,17 @@ async fn serve(socket: WebSocket, state: Serving, query: RealtimeQuery) {
                             break;
                         }
                     }
-                    Some(WorkEvent::Finished) => active = active.saturating_sub(1),
+                    Some(WorkEvent::Finished(item)) => {
+                        if handles.remove(&item).is_some() {
+                            active = active.saturating_sub(1);
+                        }
+                    }
                     None => break,
                 }
             }
         }
     }
-    for handle in handles {
+    for (_, handle) in handles {
         handle.abort();
     }
 }
@@ -287,7 +330,7 @@ async fn transcribe_chunk(
                 }),
             )
             .await;
-            let _ = events.send(WorkEvent::Finished).await;
+            let _ = events.send(WorkEvent::Finished(chunk)).await;
             return;
         }
     };
@@ -345,7 +388,7 @@ async fn transcribe_chunk(
             GenerationEvent::Output { .. } | GenerationEvent::Audio { .. } => {}
         }
     }
-    let _ = events.send(WorkEvent::Finished).await;
+    let _ = events.send(WorkEvent::Finished(chunk)).await;
 }
 
 async fn speak_text(
@@ -373,7 +416,7 @@ async fn speak_text(
             }),
         )
         .await;
-        let _ = events.send(WorkEvent::Finished).await;
+        let _ = events.send(WorkEvent::Finished(item)).await;
         return;
     }
     let mut stream =
@@ -389,7 +432,7 @@ async fn speak_text(
                     }),
                 )
                 .await;
-                let _ = events.send(WorkEvent::Finished).await;
+                let _ = events.send(WorkEvent::Finished(item)).await;
                 return;
             }
         };
@@ -447,5 +490,5 @@ async fn speak_text(
             | GenerationEvent::Output { .. } => {}
         }
     }
-    let _ = events.send(WorkEvent::Finished).await;
+    let _ = events.send(WorkEvent::Finished(item)).await;
 }

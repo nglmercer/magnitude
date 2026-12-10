@@ -1,0 +1,22 @@
+{
+  "runtime": "magnitude-engine release profile, CPU, temporary stage timing instrumentation",
+  "model": "/tmp/qwen3text-models/Qwen3-0.6B-Q4_0.gguf",
+  "uncached": {
+    "release_rate_probe_seconds": 5.422983364,
+    "engine_resolve_seconds": 0.625353615,
+    "reported_host_resolution_seconds": 6.06
+  },
+  "cache_first_run": {
+    "cache_dir": "/tmp/magnitude-kernel-cache",
+    "release_rate_probe_seconds": 5.805189445,
+    "engine_resolve_seconds": 0.821085792,
+    "reported_host_resolution_seconds": 6.71
+  },
+  "cache_second_run": {
+    "cache_dir": "/tmp/magnitude-kernel-cache",
+    "release_rate_read_seconds": 0.000215263,
+    "engine_resolve_seconds": 0.813709427,
+    "reported_host_resolution_seconds": 0.88
+  },
+  "note": "The page-release probe is cached by the existing kernel-cache machine-figures store. Timing instrumentation was temporary and is not part of the committed implementation."
+}

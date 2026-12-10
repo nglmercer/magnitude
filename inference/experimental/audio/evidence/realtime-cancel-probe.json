@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "events": [
+    {
+      "at_seconds": 0.031922,
+      "type": "session_started",
+      "protocol": "magnitude.experimental.audio_realtime.v1",
+      "max_active_work": 4
+    },
+    {
+      "at_seconds": 0.032369,
+      "type": "speech_started",
+      "item": 1
+    },
+    {
+      "at_seconds": 0.032763,
+      "type": "work_cancelled",
+      "item": 1
+    },
+    {
+      "at_seconds": 0.033105,
+      "type": "speech_started",
+      "item": 2
+    },
+    {
+      "at_seconds": 0.674954,
+      "type": "speech_audio",
+      "item": 2,
+      "data": 147516,
+      "format": "wav",
+      "sample_rate": 32000
+    },
+    {
+      "at_seconds": 0.675108,
+      "type": "speech_completed",
+      "item": 2,
+      "audio_events": 1,
+      "input_tokens": 22,
+      "output_tokens": 29,
+      "prompt_ms": 43.389518,
+      "decode_ms": 414.222453,
+      "time_to_first_token_ms": 45.748508
+    }
+  ]
+}

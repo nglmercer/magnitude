@@ -159,16 +159,32 @@ pub(crate) fn linear_apply(
             transposed[column * rows + row] = input[row * width + column];
         }
     }
-    let vector = cfg!(target_arch = "x86_64")
+    let vector_avx2 = cfg!(target_arch = "x86_64")
         && std::arch::is_x86_feature_detected!("avx2")
         && std::arch::is_x86_feature_detected!("fma");
+    let vector_avx512 = cfg!(target_arch = "x86_64")
+        && std::arch::is_x86_feature_detected!("avx512f");
     const OUTPUT_BLOCK: usize = 4;
     let indices: Vec<usize> = (0..outputs.div_ceil(OUTPUT_BLOCK)).collect();
     let done = pool::par_for_results(&indices, |&block| {
         let first_output = block * OUTPUT_BLOCK;
         let block_outputs = (outputs - first_output).min(OUTPUT_BLOCK);
         let mut local = vec![0.0f32; rows * block_outputs];
-        if vector {
+        if vector_avx512 {
+            // CPU capability is checked immediately above; the exact output,
+            // input and weight extents are validated by the shapes here.
+            unsafe {
+                linear_output_block_avx512(
+                    &transposed,
+                    &weight.values,
+                    &mut local,
+                    first_output,
+                    block_outputs,
+                    rows,
+                    width,
+                );
+            }
+        } else if vector_avx2 {
             // CPU capability is checked immediately above; the exact output,
             // input and weight extents are validated by the shapes here.
             unsafe {
@@ -240,7 +256,7 @@ unsafe fn linear_output_block_avx2(
                 unsafe { _mm256_loadu_ps(values.as_ptr()) }
             };
             for output in 0..outputs {
-                let w = unsafe { _mm256_set1_ps(weight[(first_output + output) * width + column]) };
+                let w = _mm256_set1_ps(weight[(first_output + output) * width + column]);
                 sums[output] = _mm256_fmadd_ps(x, w, sums[output]);
             }
         }
@@ -252,6 +268,57 @@ unsafe fn linear_output_block_avx2(
             }
         }
     }
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx512f")]
+unsafe fn linear_output_block_avx512(
+    input_t: &[f32],
+    weight: &[f32],
+    out: &mut [f32],
+    first_output: usize,
+    outputs: usize,
+    rows: usize,
+    width: usize,
+) {
+    use std::arch::x86_64::*;
+    for row in (0..rows).step_by(16) {
+        let lanes = (rows - row).min(16);
+        let mut sums = [_mm512_setzero_ps(); 4];
+        for column in 0..width {
+            let x = if lanes == 16 {
+                unsafe { _mm512_loadu_ps(input_t.as_ptr().add(column * rows + row)) }
+            } else {
+                let mut values = [0.0f32; 16];
+                values[..lanes].copy_from_slice(&input_t[column * rows + row..column * rows + row + lanes]);
+                unsafe { _mm512_loadu_ps(values.as_ptr()) }
+            };
+            for output in 0..outputs {
+                let w = _mm512_set1_ps(weight[(first_output + output) * width + column]);
+                sums[output] = _mm512_fmadd_ps(x, w, sums[output]);
+            }
+        }
+        for output in 0..outputs {
+            let mut values = [0.0f32; 16];
+            unsafe { _mm512_storeu_ps(values.as_mut_ptr(), sums[output]) };
+            for lane in 0..lanes {
+                out[(row + lane) * outputs + output] = values[lane];
+            }
+        }
+    }
+}
+
+#[cfg(not(target_arch = "x86_64"))]
+unsafe fn linear_output_block_avx512(
+    _input_t: &[f32],
+    _weight: &[f32],
+    _out: &mut [f32],
+    _first_output: usize,
+    _outputs: usize,
+    _rows: usize,
+    _width: usize,
+) {
+    unreachable!("AVX-512 is unavailable outside x86_64")
 }
 
 #[cfg(not(target_arch = "x86_64"))]

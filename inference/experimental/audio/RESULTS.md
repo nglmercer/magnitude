@@ -12,7 +12,7 @@ measurements separate three things explicitly:
   as conditioning overlays. This is implementation evidence, not the final
   native Seismic executor architecture.
 - **Not implemented yet**: codec-token output ownership, engine/client vocoder
-  execution, web surfaces and true incremental realtime ASR.
+  execution, TTS output and true incremental realtime ASR.
 
 The reference runtime is llama.cpp because Magnitude did not have any audio
 execution path before this branch. These results prove the artifacts and end-to-end pipeline can work on CPU; they do not claim those llama.cpp measurements
@@ -185,6 +185,31 @@ This validates multi-window concatenation, per-window causal attention and the
 position-table reuse geometry against a real decoder. The long debug-server wall
 time remains a debug-build host-encoder artifact, not a release performance
 claim.
+
+## Web chat audio-input surface
+
+The web chat now carries user WAV attachments through the product boundary
+rather than only through direct engine API calls. The composer has an
+audio-capability-gated WAV picker (16 MiB decoded-input ceiling), a playable
+attachment chip, and transcript rendering for stored user audio. The command
+payload, replay-safe `message_sent` event, transcript projection and native
+engine request builder all preserve the attachment; `buildRequest` emits an
+OpenAI-style `input_audio`/`wav` content part before any accompanying text.
+
+Model capability is also plumbed instead of assumed: engine assessment exposes
+`ModelDefinition.audio` as an audio capability, service model discovery
+projects it into OpenAI `architecture.input_modalities`, the web attach
+control is disabled for text-only models, and ACN rejects audio submissions to
+served models that do not advertise audio input. Regenerated ICN OpenAPI
+schemas include `InputAudioRequest` and the `input_audio` chat content part.
+
+Focused evidence is `evidence/magnitude-web-audio-input.txt`: schema tests
+passed (17/17), request-construction tests passed (2/2) for audio+text and
+audio-only messages, generated artifacts are synchronized, relevant TypeScript
+typechecks passed, `magnitude-service-api` cargo check passed, and the OpenAI
+model-discovery modality projection test passed. This is structural product
+integration evidence, not yet a browser-driven full daemon end-to-end run.
+
 
 ## Artifact inventory
 
@@ -384,10 +409,12 @@ viable sub-1B CPU TTS candidates measured here.
    dominated by the language model; the tested sub-1B text LLM was not reliable.
 2. **The bottleneck is architecture integration, not host mel cost.** Rust
    log-mel preparation is only about 1.5% of realtime for the test input.
-3. **ASR is closest to native implementation.** The decoder backbone is now
-   recognized experimentally, and the host preprocessing contract is validated.
-   The missing native pieces are the qwen3a convolutional/audio encoder,
-   projector execution, media span routing and decoder conditioning.
+3. **ASR now has executable experimental evidence.** The qwen3a host CPU
+   encoder, projector execution, media span routing and decoder conditioning
+   are implemented enough to transcribe real WAV input correctly end-to-end.
+   What remains missing is production-native Seismic executor integration,
+   release-mode end-to-end latency measurement and true incremental streaming
+   state.
 4. **TTS cannot be treated as ordinary text generation.** tiny-voca and Soprano
    are small enough, but their generation processes and vocoders live outside
    the current text decoder output model. A real implementation needs explicit

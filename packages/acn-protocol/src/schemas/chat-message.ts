@@ -3,6 +3,7 @@ import { ModelLoadDetails } from "@magnitudedev/icn-protocol/schemas"
 import { Millis, optional, tagged } from "./codec"
 import { MessageId } from "./identifier"
 import {
+  ChatAudioAttachment,
   type ResponseFailure,
   ResponseOutcome,
   ResponseReasoningEffort,
@@ -37,7 +38,12 @@ export const appendOutput = (
     : Arr.append(content, part)
 }
 
-export const ChatUserMessage = tagged("user", { id: MessageId, text: Schema.String, time: Millis })
+export const ChatUserMessage = tagged("user", {
+  id: MessageId,
+  text: Schema.String,
+  audio: optional(ChatAudioAttachment),
+  time: Millis,
+})
 export type ChatUserMessage = typeof ChatUserMessage.Type
 
 /** How a response ended, as observed. */

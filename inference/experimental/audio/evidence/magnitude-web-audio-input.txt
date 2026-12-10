@@ -1,0 +1,35 @@
+web audio input implementation evidence
+=======================================
+
+Implemented chain:
+web WAV file picker (<= 16 MiB) -> base64 chat draft attachment ->
+StartChat/SendChatMessage payload -> stored message_sent event -> transcript
+user message -> native engine ChatCompletionRequest input_audio/wav content part.
+
+Focused validation on this branch:
+- packages/acn-protocol: session-event schema tests passed (17/17).
+- packages/acn: request audio tests passed (2/2), covering audio+text ordering
+  and audio-only content.
+- TypeScript typechecks passed for acn-protocol, acn, storage, client-common,
+  icn-protocol and web.
+- packages/icn-protocol generated OpenAPI artifacts are synchronized
+  (check-generated passed) and include InputAudioRequest plus input_audio in
+  ChatContentPartRequest.
+- Rust cargo check for magnitude-service-api passed.
+- Rust service API discovery test passed; assessed models with
+  ModelDefinition.audio advertise "audio" in OpenAI input_modalities.
+
+Boundary behavior:
+- WAV-only attachments are enforced in the web file picker and protocol schema.
+- Payload base64 is capped at 24,000,000 characters; engine decoded WAV input
+  remains capped at 16 MiB.
+- The web attach control is enabled only when the selected served model
+  advertises the audio input modality; the ACN command validator also rejects
+  audio for served models without that input modality.
+- Existing stored events without the additive optional audio field remain
+  decodable as audio-absent events.
+
+Not claimed here:
+- This evidence does not include a browser-driven full daemon end-to-end run.
+- It does not implement recording in the browser; it attaches existing WAV files.
+- It does not implement TTS output or true streaming/realtime audio.

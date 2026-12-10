@@ -529,6 +529,13 @@ export const ChatContentPartRequest = S.Union(
     }),
     S.Record({ key: S.String, value: JsonValue }),
   ),
+  S.extend(
+    S.Struct({
+      input_audio: S.suspend((): S.Schema<InputAudioRequest, InputAudioRequestEncoded> => InputAudioRequest),
+      type: S.Literal("input_audio"),
+    }),
+    S.Record({ key: S.String, value: JsonValue }),
+  ),
 )
 export type ChatContentPartRequest = S.Schema.Type<typeof ChatContentPartRequest>
 export type ChatContentPartRequestEncoded = S.Schema.Encoded<typeof ChatContentPartRequest>
@@ -1895,6 +1902,13 @@ export const InferenceResourceTopic = S.Union(
 export type InferenceResourceTopic = S.Schema.Type<typeof InferenceResourceTopic>
 export type InferenceResourceTopicEncoded = S.Schema.Encoded<typeof InferenceResourceTopic>
 
+export const InputAudioRequest = S.Struct({
+  data: S.String,
+  format: S.String,
+})
+export type InputAudioRequest = S.Schema.Type<typeof InputAudioRequest>
+export type InputAudioRequestEncoded = S.Schema.Encoded<typeof InputAudioRequest>
+
 export const JsonSchemaRequest = S.Struct({
   name: S.String,
   schema: S.suspend((): S.Schema<Value, ValueEncoded> => Value),
@@ -2436,6 +2450,7 @@ export type ModelCandidate = S.Schema.Type<typeof ModelCandidate>
 export type ModelCandidateEncoded = S.Schema.Encoded<typeof ModelCandidate>
 
 export const ModelCapabilities = S.Struct({
+  audio: S.Boolean,
   reasoning: S.suspend(
     (): S.Schema<ModelReasoningCapabilities, ModelReasoningCapabilitiesEncoded> => ModelReasoningCapabilities,
   ),

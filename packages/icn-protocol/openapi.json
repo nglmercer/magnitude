@@ -3592,6 +3592,24 @@
                 ]
               }
             }
+          },
+          {
+            "type": "object",
+            "required": [
+              "input_audio",
+              "type"
+            ],
+            "properties": {
+              "input_audio": {
+                "$ref": "#/components/schemas/InputAudioRequest"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "input_audio"
+                ]
+              }
+            }
           }
         ]
       },
@@ -6797,6 +6815,24 @@
           "instances"
         ]
       },
+      "InputAudioRequest": {
+        "type": "object",
+        "required": [
+          "data",
+          "format"
+        ],
+        "properties": {
+          "data": {
+            "type": "string",
+            "description": "Base64-encoded audio bytes."
+          },
+          "format": {
+            "type": "string",
+            "description": "Audio container/encoding. Only `wav` is currently admitted."
+          }
+        },
+        "additionalProperties": false
+      },
       "JsonSchemaRequest": {
         "type": "object",
         "required": [
@@ -8198,12 +8234,16 @@
         "type": "object",
         "required": [
           "vision",
+          "audio",
           "tools",
           "structuredOutput",
           "reasoning"
         ],
         "properties": {
           "vision": {
+            "type": "boolean"
+          },
+          "audio": {
             "type": "boolean"
           },
           "tools": {

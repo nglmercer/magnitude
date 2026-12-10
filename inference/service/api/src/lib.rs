@@ -1733,6 +1733,9 @@ fn open_ai_model(
     if capabilities.vision {
         input_modalities.push("image");
     }
+    if capabilities.audio {
+        input_modalities.push("audio");
+    }
     Some(OpenAiModel {
         id,
         object: "model",
@@ -2282,6 +2285,7 @@ mod tests {
             65_536,
             magnitude_service_contracts::models::ModelCapabilities {
                 vision: true,
+                audio: true,
                 tools: true,
                 structured_output: true,
                 reasoning: magnitude_service_contracts::models::ModelReasoningCapabilities {
@@ -2298,7 +2302,7 @@ mod tests {
         assert_eq!(value["top_provider"]["max_completion_tokens"], 16_384);
         assert_eq!(
             value["architecture"]["input_modalities"],
-            json!(["text", "image"])
+            json!(["text", "image", "audio"])
         );
         assert_eq!(
             value["reasoning"]["supported_efforts"],
@@ -3774,6 +3778,7 @@ mod tests {
             state: ModelAssessmentEntryState::Assessed {
                 capabilities: ModelCapabilities {
                     vision: false,
+                    audio: false,
                     tools: true,
                     structured_output: false,
                     reasoning: magnitude_service_contracts::models::ModelReasoningCapabilities {

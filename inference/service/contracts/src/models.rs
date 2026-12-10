@@ -646,6 +646,7 @@ mod schema {
     #[serde(rename_all = "camelCase", deny_unknown_fields)]
     pub struct ModelCapabilities {
         pub vision: bool,
+        pub audio: bool,
         pub tools: bool,
         pub structured_output: bool,
         pub reasoning: ModelReasoningCapabilities,

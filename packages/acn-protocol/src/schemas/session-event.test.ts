@@ -32,7 +32,7 @@ const settings = {
 // Each runtime event with the exact JSON it encodes to.
 const cases: ReadonlyArray<readonly [SessionEvent, unknown]> = [
   [
-    { _tag: "message_sent", time, messageId, text: "Hello" },
+    { _tag: "message_sent", time, messageId, text: "Hello", audio: Option.none() },
     { type: "message_sent", time: epoch, messageId, text: "Hello" },
   ],
   [

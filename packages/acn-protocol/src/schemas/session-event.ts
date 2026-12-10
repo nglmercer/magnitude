@@ -36,6 +36,13 @@ export type ResponseReasoningEffort = typeof ResponseReasoningEffort.Type
 export const ResponseOutputPart = Schema.Literal("text", "reasoning")
 export type ResponseOutputPart = typeof ResponseOutputPart.Type
 
+/** A WAV audio attachment as sent with a user message: base64 data and its media type. */
+export const ChatAudioAttachment = Schema.Struct({
+  data: Schema.String,
+  mediaType: Schema.Literal("audio/wav"),
+})
+export type ChatAudioAttachment = typeof ChatAudioAttachment.Type
+
 /** Why a response failed: each way a response fails, with what it tells. */
 export const ResponseFailure = Schema.Union(
   /** The inference service's error, as it reported it. */
@@ -89,6 +96,7 @@ export const MessageSent = tagged("message_sent", {
   ...envelope,
   messageId: MessageId,
   text: Schema.String,
+  audio: optional(ChatAudioAttachment),
 })
 export type MessageSent = typeof MessageSent.Type
 

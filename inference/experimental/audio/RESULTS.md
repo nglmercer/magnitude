@@ -582,6 +582,70 @@ Important caveats:
   used: with a fresh cache it spent more than 100 s in standing measurements
   without producing records in this environment.
 
+## Final LLM-focused optimization round
+
+ASR and TTS were only rechecked after the AVX-512 round. The remaining simple
+LLM changes were operational geometry plus prefix-cache admission:
+
+1. All three benchmark servers now run with `--context-tokens 512` and
+   `--prefill-tokens 32`, matching the short voice-cascade workload instead of
+   reserving the previous 1024/2048-row context geometry. The text LLM also
+   uses the default compressed KV codec rather than dense KV. This is a memory
+   and small-prefill optimization, not a decode-kernel change.
+2. The unmeasured prefix-cache admission floor is 32 rows instead of 64. This
+   lets the 34-token repeated benchmark prompt reuse 33 prompt rows. Branch
+   checkpoints remain conservative at `MIN_BRANCH_GAIN = 128`.
+3. No speculative/decode-kernel change was made. Inspection showed the native
+   CPU projection path already selects the integer Q8/VNNI form when the Q4
+   weights support it, and decode already uses most of the 8-core host, so there
+   was no simple unused switch left to enable.
+
+The focused cache probe (`evidence/final-llm-cache-probe.jsonl`) shows the real
+trade-off. The first cold exact prompt cost 0.473 s with no hit; repeated exact
+prompts hit 33 rows and had a 0.365 s median (about 27-39 ms prompt plus about
+291-306 ms decode). Novel prompts did not hit below the 32-row floor, but cache
+retention still cost something: novel cache-enabled prompts had a 0.470 s
+median versus 0.422 s for the uncached control. Thus this is beneficial for
+repeated or continued short prompts, not free for a stream of entirely novel
+one-shot prompts. The decode floor remains about 0.30 s and is now the dominant
+LLM cost.
+
+The final simple-question cascade was rerun three times with this exact build
+and configuration (`evidence/final-llm-cascade-run1.json` through `run3`,
+`evidence/final-llm-cascade.wav`, summary in
+`evidence/final-llm-optimization-benchmark.json`). Output remained exact:
+`What is the capital of France?` -> `The capital of France is Paris.`
+
+| Stage, median of 3 | Final Magnitude | llama.cpp reference | Ratio |
+| --- | ---: | ---: | ---: |
+| ASR, 1.792 s input | 0.827 s | 0.699 s | 1.18x |
+| Qwen3-0.6B answer | 0.366 s | 0.249 s | 1.47x |
+| Soprano TTS | 0.328 s | 0.328 s | 1.00x |
+| End-to-end cascade | 1.522 s | 1.349 s | **1.13x** |
+
+Memory/resource observations after the final benchmark, sampled once at idle
+and therefore not peak-memory numbers:
+
+| Server | Magnitude RSS | Engine charge | Reference observation |
+| --- | ---: | ---: | --- |
+| Qwen3 text, context512/compressed | 0.847 GiB | 443.3 MB allocated; 355.0 MB weights; 15.2 MB state; 59.4 MB graphs | llama.cpp text was about 1.14 GiB in the earlier sample |
+| Qwen3 ASR, context512 | 1.813 GiB | 758.1 MB allocated; 669.8 MB weights; 15.2 MB state; 59.4 MB graphs | roughly tied with llama.cpp ASR |
+| Soprano TTS, context512 | 0.506 GiB | 114.8 MB allocated; 84.7 MB weights; 19.8 MB state; 8.8 MB graphs | still worse than llama.cpp's roughly 0.19 GiB |
+| Total cascade | 3.166 GiB | not additive because host/malloc/page cache differ | roughly 3.23 GiB in the earlier llama.cpp sample |
+
+So there is a real but modest memory advantage for the text LLM, while ASR is
+approximately tied and Soprano remains worse. The total cascade is only
+slightly lower than the earlier llama.cpp memory sample and should not be
+overclaimed. There is no CPU-resource advantage: decode already parallelizes
+across most of the 8-core host. The remaining LLM latency is decode/kernel
+efficiency rather than an obvious memory-reservation or threading problem.
+
+These caveats still apply: warm-server engineering measurements rather than
+`mrig ab`; the llama.cpp reference was not refreshed; and the repeated benchmark
+prompt intentionally benefits from prefix caching. A first-use/novel prompt is
+closer to a 1.6 s cascade than the 1.52 s repeated-prompt median, still inside
+the requested 1.5x band but not as close to 1x.
+
 ## Artifact inventory
 
 All primary artifacts are below 1B parameters as packaged model families, with
@@ -832,12 +896,13 @@ cargo build --release -p magnitude-engine-cli
 # and substitute that prefix below. The measured run used tmpfs-backed files.
 ./target/release/magnitude-engine --model /tmp/qwen3asr-models/Qwen3-ASR-Q8_0.gguf \
   --projector /tmp/qwen3asr-models/mmproj-Q8_0.gguf --device cpu \
-  --port 8098 --served-model qwen3asr --context-tokens 2048
+  --port 8098 --served-model qwen3asr --context-tokens 512 --prefill-tokens 32
 ./target/release/magnitude-engine --model /tmp/qwen3text-models/Qwen3-0.6B-Q4_0.gguf \
-  --device cpu --port 8097 --served-model qwen3text --context-tokens 2048
+  --device cpu --port 8097 --served-model qwen3text --context-tokens 512 \
+  --prefill-tokens 32 --method plain
 ./target/release/magnitude-engine --model /tmp/soprano-models/Soprano-1.1-80M-Q8_0.gguf \
   --projector /tmp/soprano-models/mmproj-Soprano-1.1-80M-F16.gguf --device cpu \
-  --port 8099 --served-model soprano --method plain --context-tokens 1024
+  --port 8099 --served-model soprano --method plain --context-tokens 512 --prefill-tokens 32
 python3 realtime_websocket_bench.py \
   --input evidence/simple-question-input.wav \
   --runtime-label 'magnitude-engine release profile, CPU, warm persistent servers' \

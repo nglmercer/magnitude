@@ -1,0 +1,12 @@
+{"kind": "cold_exact_first", "wall_s": 0.4725403880001977, "cache_n": 0, "prompt_ms": 131.373549, "decode_ms": 314.681183, "cached_tokens": 0}
+{"kind": "exact_repeat", "iteration": 0, "wall_s": 0.36648190500000055, "cache_n": 33, "prompt_ms": 38.921537, "decode_ms": 303.420483, "cached_tokens": 33}
+{"kind": "exact_repeat", "iteration": 1, "wall_s": 0.34233664499970473, "cache_n": 33, "prompt_ms": 27.745501, "decode_ms": 290.550366, "cached_tokens": 33}
+{"kind": "exact_repeat", "iteration": 2, "wall_s": 0.36477945699971315, "cache_n": 33, "prompt_ms": 38.530705, "decode_ms": 301.132793, "cached_tokens": 33}
+{"kind": "exact_repeat", "iteration": 3, "wall_s": 0.3648092479998013, "cache_n": 33, "prompt_ms": 27.30955, "decode_ms": 306.111127, "cached_tokens": 33}
+{"kind": "exact_repeat", "iteration": 4, "wall_s": 0.34895074499991097, "cache_n": 33, "prompt_ms": 27.434082, "decode_ms": 297.431783, "cached_tokens": 33}
+{"kind": "novel_shared_system", "question": "What is the capital of Spain? /no_think", "wall_s": 0.4603629630000796, "cache_n": 0, "prompt_ms": 128.154301, "decode_ms": 305.89607, "cached_tokens": 0}
+{"kind": "novel_shared_system", "question": "What is the capital of Italy? /no_think", "wall_s": 0.4452105090003897, "cache_n": 0, "prompt_ms": 129.992962, "decode_ms": 292.479946, "cached_tokens": 0}
+{"kind": "novel_shared_system", "question": "What is the capital of Germany? /no_think", "wall_s": 0.5200961479999933, "cache_n": 0, "prompt_ms": 135.891419, "decode_ms": 360.149382, "cached_tokens": 0}
+{"kind": "novel_shared_system", "question": "What is the capital of Brazil? /no_think", "wall_s": 0.5076259429997663, "cache_n": 0, "prompt_ms": 138.849254, "decode_ms": 341.983342, "cached_tokens": 0}
+{"kind": "novel_uncached_control", "question": "What is the capital of Chile? /no_think", "wall_s": 0.42652184400003534, "cache_n": 0, "prompt_ms": 120.321012, "decode_ms": 303.137657, "cached_tokens": 0}
+{"kind": "novel_uncached_control", "question": "What is the capital of Peru? /no_think", "wall_s": 0.41701043399962145, "cache_n": 0, "prompt_ms": 109.287192, "decode_ms": 304.702213, "cached_tokens": 0}

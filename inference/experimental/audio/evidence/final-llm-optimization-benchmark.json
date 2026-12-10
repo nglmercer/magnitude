@@ -1,0 +1,114 @@
+{
+  "configuration": {
+    "text_llm": "context-tokens 512, prefill-tokens 32, default compressed KV codec, method plain, prefix cache min hit 32",
+    "asr": "context-tokens 512, prefill-tokens 32",
+    "tts": "context-tokens 512, prefill-tokens 32, method plain",
+    "models": "tmpfs-backed /dev/shm/magnitude-models"
+  },
+  "llm_cache_probe": {
+    "cold_exact_first": [
+      {
+        "kind": "cold_exact_first",
+        "wall_s": 0.4725403880001977,
+        "cache_n": 0,
+        "prompt_ms": 131.373549,
+        "decode_ms": 314.681183,
+        "cached_tokens": 0
+      }
+    ],
+    "exact_repeat_median": {
+      "wall_s": 0.36477945699971315,
+      "prompt_ms": 27.745501,
+      "decode_ms": 301.132793,
+      "cache_n": 33
+    },
+    "novel_shared_system_median": {
+      "wall_s": 0.48399445299992294,
+      "prompt_ms": 132.9421905,
+      "decode_ms": 323.939706,
+      "cache_n": 0.0
+    },
+    "novel_uncached_control_median": {
+      "wall_s": 0.4217661389998284,
+      "prompt_ms": 114.804102,
+      "decode_ms": 303.919935,
+      "cache_n": 0.0
+    },
+    "note": "exact repeats hit 33 prompt tokens; novel prompts do not hit below the 32-token minimum in this build"
+  },
+  "cascade_medians": {
+    "total_s": 1.5219276210000316,
+    "asr_s": 0.8265451679999387,
+    "llm_s": 0.36601863499981846,
+    "tts_s": 0.32838207800023156,
+    "cached_prompt_tokens": 33,
+    "transcript": "What is the capital of France?",
+    "answer": "The capital of France is Paris.",
+    "speech_seconds": 1.856
+  },
+  "reference_llamacpp_medians": {
+    "total_s": 1.349,
+    "asr_s": 0.699,
+    "llm_s": 0.249,
+    "tts_s": 0.328
+  },
+  "ratios_vs_reference": {
+    "total": 1.1281894892513207,
+    "asr": 1.1824680515020582,
+    "llm": 1.4699543574289897,
+    "tts": 1.0011648719519255
+  },
+  "post_workload_idle_rss": [
+    {
+      "pid": 24551,
+      "port": 8097,
+      "rss_bytes": 909213696,
+      "rss_gib": 0.846771240234375
+    },
+    {
+      "pid": 24553,
+      "port": 8098,
+      "rss_bytes": 1946570752,
+      "rss_gib": 1.8128852844238281
+    },
+    {
+      "pid": 24555,
+      "port": 8099,
+      "rss_bytes": 543514624,
+      "rss_gib": 0.5061874389648438
+    }
+  ],
+  "post_workload_idle_rss_total_gib": 3.165843963623047,
+  "engine_memory_charge": {
+    "text": {
+      "allocated": 443273216,
+      "weights": 355037184,
+      "state": 15193472,
+      "graphs": 59365877,
+      "programs": 4,
+      "owned_features": 0
+    },
+    "asr": {
+      "allocated": 758059008,
+      "weights": 669839360,
+      "state": 15193472,
+      "graphs": 59365877,
+      "programs": 4,
+      "owned_features": 0
+    },
+    "soprano": {
+      "allocated": 114843648,
+      "weights": 84725760,
+      "state": 19755904,
+      "graphs": 8809461,
+      "programs": 4,
+      "owned_features": 0
+    }
+  },
+  "caveats": [
+    "warm-server engineering measurements, not mrig ab",
+    "llama.cpp reference was not refreshed in this round",
+    "the repeated benchmark prompt benefits from the 32-token prefix-cache minimum; first-use novel prompts do not",
+    "RSS was sampled after the benchmark at idle and is not peak memory"
+  ]
+}

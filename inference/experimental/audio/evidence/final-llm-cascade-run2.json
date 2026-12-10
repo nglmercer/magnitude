@@ -1,0 +1,140 @@
+{
+  "runtime": "magnitude-engine release profile, CPU, warm persistent servers, all context512 prefill32, compressed KV text LLM, plain decode, min-hit32 prefix cache",
+  "input": "evidence/simple-question-input.wav",
+  "input_audio": {
+    "sample_rate": 32000,
+    "channels": 1,
+    "sample_width": 2,
+    "seconds": 1.792,
+    "chunk_count": 1
+  },
+  "chunk_ms": 2000,
+  "pace_input": false,
+  "chunks_sent_at_seconds": [
+    0.013938310000412457
+  ],
+  "transcript_chunks": [
+    "What is the capital of France?"
+  ],
+  "transcript": "What is the capital of France?",
+  "answer": {
+    "text": "The capital of France is Paris.",
+    "wall_seconds": 0.3801865780001208,
+    "usage": {
+      "prompt_tokens": 34,
+      "completion_tokens": 12,
+      "total_tokens": 46,
+      "prompt_tokens_details": {
+        "cached_tokens": 33
+      }
+    },
+    "finish_reason": "stop"
+  },
+  "spoken_text": "The capital of France is Paris.",
+  "speech_output": "/tmp/final-llm-cascade-2.wav",
+  "speech_wav_bytes": 118828,
+  "speech_seconds": 1.856,
+  "asr_seconds": 0.8152154340000379,
+  "tts_seconds": 0.3241815649998898,
+  "post_asr_seconds": 0.704666608000025,
+  "first_audio_at_seconds": 1.518993,
+  "first_audio_after_asr_seconds": 0.7034327869999739,
+  "streaming_cascade": null,
+  "total_seconds": 1.5202268210000511,
+  "events": [
+    {
+      "at_seconds": 0.012354,
+      "type": "session_started",
+      "protocol": "magnitude.experimental.audio_realtime.v1",
+      "max_active_work": 4
+    },
+    {
+      "at_seconds": 0.01454,
+      "type": "transcription_started",
+      "chunk": 1
+    },
+    {
+      "at_seconds": 0.552153,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": "What"
+    },
+    {
+      "at_seconds": 0.594472,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " is"
+    },
+    {
+      "at_seconds": 0.629255,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " the"
+    },
+    {
+      "at_seconds": 0.663287,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " capital"
+    },
+    {
+      "at_seconds": 0.700556,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " of"
+    },
+    {
+      "at_seconds": 0.735609,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " France"
+    },
+    {
+      "at_seconds": 0.780537,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": "?"
+    },
+    {
+      "at_seconds": 0.815006,
+      "type": "transcription_completed",
+      "chunk": 1,
+      "text": "What is the capital of France?",
+      "input_tokens": 33,
+      "output_tokens": 11,
+      "prompt_ms": 115.24528,
+      "decode_ms": 366.885459,
+      "time_to_first_token_ms": 433.129101
+    },
+    {
+      "at_seconds": 1.197472,
+      "type": "session_started",
+      "protocol": "magnitude.experimental.audio_realtime.v1",
+      "max_active_work": 4
+    },
+    {
+      "at_seconds": 1.197599,
+      "type": "speech_started",
+      "item": 1
+    },
+    {
+      "at_seconds": 1.518993,
+      "type": "speech_audio",
+      "item": 1,
+      "data": 158440,
+      "format": "wav",
+      "sample_rate": 32000
+    },
+    {
+      "at_seconds": 1.51949,
+      "type": "speech_completed",
+      "item": 1,
+      "audio_events": 1,
+      "input_tokens": 24,
+      "output_tokens": 31,
+      "prompt_ms": 19.679395,
+      "decode_ms": 201.928504,
+      "time_to_first_token_ms": 20.678431
+    }
+  ]
+}

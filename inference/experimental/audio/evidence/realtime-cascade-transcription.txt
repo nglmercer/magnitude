@@ -11,3 +11,6 @@ sha256 identical to realtime-cascade.wav (ad4faa4225f4028e967fcfe896875ff90f4335
 
 simple-question-input.wav:
 What is the capital of France?
+
+reference-llamacpp-simple-cascade.wav:
+The capital of France is Paris.

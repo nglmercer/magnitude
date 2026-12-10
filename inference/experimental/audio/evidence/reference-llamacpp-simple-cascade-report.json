@@ -1,0 +1,45 @@
+{
+  "experiment": "semantic voice-chat cascade reference benchmark",
+  "runtime": "llama.cpp persistent-server reference; not native Magnitude execution",
+  "llm_reasoning": "off",
+  "startup_seconds": {
+    "asr": 2.868,
+    "llm": 2.046,
+    "tts": 0.307
+  },
+  "input_seconds": 1.792,
+  "transcript": "What is the capital of France?",
+  "answer_text": "The capital of France is Paris.",
+  "asr": {
+    "wall_seconds": 0.699,
+    "done_after_start_seconds": 0.7,
+    "rtf": 0.39
+  },
+  "llm": {
+    "wall_seconds": 0.32,
+    "done_after_start_seconds": 1.02,
+    "usage": {
+      "completion_tokens": 8,
+      "prompt_tokens": 36,
+      "total_tokens": 44,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "finish_reason": "stop"
+  },
+  "tts": {
+    "wall_seconds": 0.328,
+    "first_byte_seconds": 0.328,
+    "output_seconds": 2.24,
+    "realtime_factor": 6.82,
+    "output": "/tmp/reference-simple-cascade-run3/cascade-response.wav"
+  },
+  "speech_to_speech": {
+    "wall_seconds": 1.349,
+    "after_upload_latency_seconds": 1.349,
+    "input_transfer": "batch upload, not realtime-paced",
+    "input_rtf": 0.753,
+    "output_realtime_factor": 1.66
+  }
+}

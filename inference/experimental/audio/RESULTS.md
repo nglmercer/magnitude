@@ -388,6 +388,48 @@ streaming result. Neither mode yet performs causal incremental encoding,
 endpointing or frame-incremental TTS.
 
 
+## Engine competitiveness comparison
+
+The simple correct cascade was rerun through llama.cpp release servers on the
+same host, with the same input WAV and the same three GGUF artifact sets
+(`evidence/engine-competitiveness-benchmark.json`). Both sides were warm
+persistent CPU servers and both used batch input. This is the most direct
+engineering comparison in the experiment, though it is still not a controlled
+`mrig` benchmark.
+
+| Stage, median of 3 | Native Magnitude | llama.cpp reference | Magnitude slowdown |
+| --- | ---: | ---: | ---: |
+| ASR, 1.792 s input | 2.121 s | 0.699 s | 3.03x |
+| Qwen3-0.6B answer | 1.038 s | 0.249 s | 4.17x |
+| Soprano TTS | 0.781 s | 0.328 s | 2.38x |
+| End-to-end cascade | 3.926 s | 1.349 s | 2.91x |
+
+Both cascades transcribed `What is the capital of France?`, answered `The
+capital of France is Paris.`, and produced independently intelligible speech
+(`evidence/reference-llamacpp-simple-cascade.wav`). The llama.cpp TTS output
+also has the higher realtime factor (roughly 5-7x versus Magnitude's roughly
+2.4x), so the TTS gap is not only an output-duration artifact.
+
+Startup is a second large operational gap. Observed release-server load times
+were about 9.70 s ASR, 8.92 s text LLM and 8.10 s Soprano in Magnitude versus
+medians of 2.868 s, 2.151 s and 0.307 s in llama.cpp. Warm idle RSS was mixed
+rather than uniformly worse: ASR was essentially tied (about 1.88-1.91 GiB),
+Magnitude's text server used less memory in this observation (0.85 versus
+1.14 GiB), and Magnitude's Soprano server used more (0.52 versus 0.19 GiB).
+Memory was sampled once at idle and is not a peak-memory benchmark.
+
+**Verdict:** native Magnitude audio is viable as experimental proof of the
+model contracts and integration shape, but it is not yet performance-competitive
+with llama.cpp. A roughly 3x end-to-end gap is significant but not necessarily
+architecturally permanent: the same artifacts prove that the models themselves
+can run faster on this CPU. For batch or offline pipelines Magnitude is usable
+but behind. For interactive realtime speech it is not yet viable: complete-chunk
+ASR and whole-utterance TTS produced answer audio about 6.81 s after input end
+in the paced test, while the external LFM3 realtime architecture demonstrates
+first output audio about 0.7 s after input end. Closing that gap requires
+incremental/causal ASR state, endpointing, streaming/frame-level audio output
+and production-native kernels, not merely API polish.
+
 ## Artifact inventory
 
 All primary artifacts are below 1B parameters as packaged model families, with

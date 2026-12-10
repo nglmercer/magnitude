@@ -1,0 +1,177 @@
+{
+  "comparison": "native Magnitude websocket cascade versus llama.cpp persistent-server cascade",
+  "method": "same 8-core host, same simple-question-input.wav, same Qwen3-ASR-0.6B/Qwen3-0.6B/Soprano artifacts, warm servers, batch input; three runs each",
+  "caveats": [
+    "not a mrig-controlled benchmark; useful engineering comparison, not publication-grade performance isolation",
+    "LLM prompt/template token counts differ slightly even though semantic input and answer are the same",
+    "TTS output duration/prosody varies slightly, so wall ratios are approximate; llama.cpp is faster by realtime factor as well",
+    "both cascade measurements use batch input upload, not realtime-paced streaming"
+  ],
+  "native_magnitude": {
+    "runtime": "magnitude-engine release profile, CPU, warm persistent servers",
+    "runs": [
+      {
+        "run": "simple-cascade-run1.json",
+        "asr_seconds": 2.4547355380000226,
+        "llm_seconds": 1.1367245620003814,
+        "tts_seconds": 0.8075497760000871,
+        "total_seconds": 4.399500427000021,
+        "input_seconds": 1.792,
+        "speech_seconds": 1.856,
+        "transcript": "What is the capital of France?",
+        "answer": "The capital of France is Paris."
+      },
+      {
+        "run": "simple-cascade-run2.json",
+        "asr_seconds": 2.120997919000729,
+        "llm_seconds": 1.0374754770000436,
+        "tts_seconds": 0.7675208979999297,
+        "total_seconds": 3.926459711999996,
+        "input_seconds": 1.792,
+        "speech_seconds": 1.856,
+        "transcript": "What is the capital of France?",
+        "answer": "The capital of France is Paris."
+      },
+      {
+        "run": "simple-cascade-run3.json",
+        "asr_seconds": 2.010903624999628,
+        "llm_seconds": 1.037806805999935,
+        "tts_seconds": 0.7808525939999527,
+        "total_seconds": 3.8300514639995527,
+        "input_seconds": 1.792,
+        "speech_seconds": 1.856,
+        "transcript": "What is the capital of France?",
+        "answer": "The capital of France is Paris."
+      }
+    ],
+    "asr_seconds": {
+      "min": 2.010903624999628,
+      "median": 2.120997919000729,
+      "max": 2.4547355380000226
+    },
+    "llm_seconds": {
+      "min": 1.0374754770000436,
+      "median": 1.037806805999935,
+      "max": 1.1367245620003814
+    },
+    "tts_seconds": {
+      "min": 0.7675208979999297,
+      "median": 0.7808525939999527,
+      "max": 0.8075497760000871
+    },
+    "total_seconds": {
+      "min": 3.8300514639995527,
+      "median": 3.926459711999996,
+      "max": 4.399500427000021
+    }
+  },
+  "llama_cpp": {
+    "runtime": "llama.cpp release persistent-server reference, CPU, same models/input/host",
+    "runs": [
+      {
+        "run": "reference-simple-cascade-run1",
+        "startup_seconds": {
+          "asr": 2.981,
+          "llm": 2.151,
+          "tts": 0.307
+        },
+        "asr_seconds": 0.801,
+        "llm_seconds": 0.221,
+        "tts_seconds": 0.369,
+        "total_seconds": 1.393,
+        "input_seconds": 1.792,
+        "speech_seconds": 1.792,
+        "transcript": "What is the capital of France?",
+        "answer": "The capital of France is Paris."
+      },
+      {
+        "run": "reference-simple-cascade-run2",
+        "startup_seconds": {
+          "asr": 2.661,
+          "llm": 2.355,
+          "tts": 0.306
+        },
+        "asr_seconds": 0.699,
+        "llm_seconds": 0.249,
+        "tts_seconds": 0.259,
+        "total_seconds": 1.212,
+        "input_seconds": 1.792,
+        "speech_seconds": 1.728,
+        "transcript": "What is the capital of France?",
+        "answer": "The capital of France is Paris."
+      },
+      {
+        "run": "reference-simple-cascade-run3",
+        "startup_seconds": {
+          "asr": 2.868,
+          "llm": 2.046,
+          "tts": 0.307
+        },
+        "asr_seconds": 0.699,
+        "llm_seconds": 0.32,
+        "tts_seconds": 0.328,
+        "total_seconds": 1.349,
+        "input_seconds": 1.792,
+        "speech_seconds": 2.24,
+        "transcript": "What is the capital of France?",
+        "answer": "The capital of France is Paris."
+      }
+    ],
+    "asr_seconds": {
+      "min": 0.699,
+      "median": 0.699,
+      "max": 0.801
+    },
+    "llm_seconds": {
+      "min": 0.221,
+      "median": 0.249,
+      "max": 0.32
+    },
+    "tts_seconds": {
+      "min": 0.259,
+      "median": 0.328,
+      "max": 0.369
+    },
+    "total_seconds": {
+      "min": 1.212,
+      "median": 1.349,
+      "max": 1.393
+    },
+    "startup_seconds": {
+      "asr": {
+        "min": 2.661,
+        "median": 2.868,
+        "max": 2.981
+      },
+      "llm": {
+        "min": 2.046,
+        "median": 2.151,
+        "max": 2.355
+      },
+      "tts": {
+        "min": 0.306,
+        "median": 0.307,
+        "max": 0.307
+      }
+    }
+  },
+  "magnitude_slowdown_vs_llama_cpp_median": {
+    "asr_seconds": 3.0343317868393833,
+    "llm_seconds": 4.167898819276847,
+    "tts_seconds": 2.38064815243888,
+    "total_seconds": 2.910644708673088
+  },
+  "memory_rss_gb_warm_idle": {
+    "magnitude": {
+      "asr": 1.88,
+      "llm": 0.85,
+      "tts": 0.52
+    },
+    "llama_cpp": {
+      "asr": 1.909,
+      "llm": 1.139,
+      "tts": 0.188
+    },
+    "method": "single idle-server VmRSS observation after model load; not a controlled peak-memory benchmark"
+  }
+}

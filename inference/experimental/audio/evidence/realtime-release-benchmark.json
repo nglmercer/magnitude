@@ -1,0 +1,118 @@
+{
+  "simple": {
+    "runtime": "magnitude-engine release profile, CPU, warm persistent servers",
+    "runs": [
+      {
+        "run": "simple-cascade-run1.json",
+        "asr_seconds": 2.4547355380000226,
+        "llm_seconds": 1.1367245620003814,
+        "tts_seconds": 0.8075497760000871,
+        "total_seconds": 4.399500427000021,
+        "input_seconds": 1.792,
+        "speech_seconds": 1.856,
+        "transcript": "What is the capital of France?",
+        "answer": "The capital of France is Paris."
+      },
+      {
+        "run": "simple-cascade-run2.json",
+        "asr_seconds": 2.120997919000729,
+        "llm_seconds": 1.0374754770000436,
+        "tts_seconds": 0.7675208979999297,
+        "total_seconds": 3.926459711999996,
+        "input_seconds": 1.792,
+        "speech_seconds": 1.856,
+        "transcript": "What is the capital of France?",
+        "answer": "The capital of France is Paris."
+      },
+      {
+        "run": "simple-cascade-run3.json",
+        "asr_seconds": 2.010903624999628,
+        "llm_seconds": 1.037806805999935,
+        "tts_seconds": 0.7808525939999527,
+        "total_seconds": 3.8300514639995527,
+        "input_seconds": 1.792,
+        "speech_seconds": 1.856,
+        "transcript": "What is the capital of France?",
+        "answer": "The capital of France is Paris."
+      }
+    ],
+    "asr_seconds": {
+      "min": 2.010903624999628,
+      "median": 2.120997919000729,
+      "max": 2.4547355380000226
+    },
+    "llm_seconds": {
+      "min": 1.0374754770000436,
+      "median": 1.037806805999935,
+      "max": 1.1367245620003814
+    },
+    "tts_seconds": {
+      "min": 0.7675208979999297,
+      "median": 0.7808525939999527,
+      "max": 0.8075497760000871
+    },
+    "total_seconds": {
+      "min": 3.8300514639995527,
+      "median": 3.926459711999996,
+      "max": 4.399500427000021
+    }
+  },
+  "realtime": {
+    "runtime": "magnitude-engine release profile, CPU, warm persistent servers",
+    "runs": [
+      {
+        "run": "realtime-cascade-run1.json",
+        "asr_seconds": 2.516717308000807,
+        "llm_seconds": 1.9962935019993893,
+        "tts_seconds": 1.7958087139995769,
+        "total_seconds": 6.309345772000597,
+        "input_seconds": 3.328,
+        "speech_seconds": 4.288,
+        "transcript": "What happened on July twenty? First, nineteen sixty-nine.",
+        "answer": "On July 29, 1969, the United States entered World War II."
+      },
+      {
+        "run": "realtime-cascade-run2.json",
+        "asr_seconds": 2.4910506429987436,
+        "llm_seconds": 1.7172159609999653,
+        "tts_seconds": 1.5595409620000282,
+        "total_seconds": 5.768298096998478,
+        "input_seconds": 3.328,
+        "speech_seconds": 4.288,
+        "transcript": "What happened on July twenty? First, nineteen sixty-nine.",
+        "answer": "On July 29, 1969, the United States entered World War II."
+      },
+      {
+        "run": "realtime-cascade-run3.json",
+        "asr_seconds": 2.475764192000497,
+        "llm_seconds": 1.7752544510003645,
+        "tts_seconds": 1.7354887060009787,
+        "total_seconds": 5.986953711000751,
+        "input_seconds": 3.328,
+        "speech_seconds": 4.288,
+        "transcript": "What happened on July twenty? First, nineteen sixty-nine.",
+        "answer": "On July 29, 1969, the United States entered World War II."
+      }
+    ],
+    "asr_seconds": {
+      "min": 2.475764192000497,
+      "median": 2.4910506429987436,
+      "max": 2.516717308000807
+    },
+    "llm_seconds": {
+      "min": 1.7172159609999653,
+      "median": 1.7752544510003645,
+      "max": 1.9962935019993893
+    },
+    "tts_seconds": {
+      "min": 1.5595409620000282,
+      "median": 1.7354887060009787,
+      "max": 1.7958087139995769
+    },
+    "total_seconds": {
+      "min": 5.768298096998478,
+      "median": 5.986953711000751,
+      "max": 6.309345772000597
+    }
+  }
+}

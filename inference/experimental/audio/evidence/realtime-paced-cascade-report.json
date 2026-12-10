@@ -1,0 +1,184 @@
+{
+  "runtime": "magnitude-engine release profile, CPU, warm persistent servers; realtime-paced chunked input",
+  "input": "/home/ubuntu/repos/magnitude/inference/experimental/audio/evidence/question-input.wav",
+  "input_audio": {
+    "sample_rate": 16000,
+    "channels": 1,
+    "sample_width": 2,
+    "seconds": 3.328,
+    "chunk_count": 2
+  },
+  "chunk_ms": 1700,
+  "pace_input": true,
+  "chunks_sent_at_seconds": [
+    1.729938710001079,
+    3.3685483549998025
+  ],
+  "transcript_chunks": [
+    "What happened on July twenty?",
+    "First, nineteen sixty-nine."
+  ],
+  "transcript": "What happened on July twenty? First, nineteen sixty-nine.",
+  "answer": {
+    "text": "On July 29, 1969, the United States entered World War II.",
+    "wall_seconds": 1.9562298660002853,
+    "usage": {
+      "prompt_tokens": 39,
+      "completion_tokens": 25,
+      "total_tokens": 64,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "finish_reason": "stop"
+  },
+  "spoken_text": "On July 29, 1969, the United States entered World War II.",
+  "speech_output": "/home/ubuntu/repos/magnitude/inference/experimental/audio/evidence/realtime-paced-cascade.wav",
+  "speech_wav_bytes": 274476,
+  "speech_seconds": 4.288,
+  "asr_seconds": 6.042258940000465,
+  "tts_seconds": 2.1793420349986263,
+  "total_seconds": 10.178358897999715,
+  "events": [
+    {
+      "at_seconds": 0.019932,
+      "type": "session_started",
+      "protocol": "magnitude.experimental.audio_realtime.v1",
+      "max_active_work": 4
+    },
+    {
+      "at_seconds": 1.731065,
+      "type": "transcription_started",
+      "chunk": 1
+    },
+    {
+      "at_seconds": 3.369906,
+      "type": "transcription_started",
+      "chunk": 2
+    },
+    {
+      "at_seconds": 3.439279,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": "What"
+    },
+    {
+      "at_seconds": 3.868199,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " happened"
+    },
+    {
+      "at_seconds": 4.043414,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " on"
+    },
+    {
+      "at_seconds": 4.501433,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " July"
+    },
+    {
+      "at_seconds": 4.733688,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": " twenty"
+    },
+    {
+      "at_seconds": 4.98863,
+      "type": "transcription_delta",
+      "chunk": 1,
+      "text": "?"
+    },
+    {
+      "at_seconds": 5.101014,
+      "type": "transcription_completed",
+      "chunk": 1,
+      "text": "What happened on July twenty?",
+      "input_tokens": 32,
+      "output_tokens": 10,
+      "prompt_ms": 347.006921,
+      "decode_ms": 1982.64607,
+      "time_to_first_token_ms": 1386.561459
+    },
+    {
+      "at_seconds": 5.555755,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": "First"
+    },
+    {
+      "at_seconds": 5.637454,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": ","
+    },
+    {
+      "at_seconds": 5.716479,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": " nineteen"
+    },
+    {
+      "at_seconds": 5.825774,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": " sixty"
+    },
+    {
+      "at_seconds": 5.895825,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": "-nine"
+    },
+    {
+      "at_seconds": 5.984494,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": "."
+    },
+    {
+      "at_seconds": 6.042172,
+      "type": "transcription_completed",
+      "chunk": 2,
+      "text": "First, nineteen sixty-nine.",
+      "input_tokens": 31,
+      "output_tokens": 10,
+      "prompt_ms": 230.284565,
+      "decode_ms": 710.249841,
+      "time_to_first_token_ms": 1961.671934
+    },
+    {
+      "at_seconds": 8.001878,
+      "type": "session_started",
+      "protocol": "magnitude.experimental.audio_realtime.v1",
+      "max_active_work": 4
+    },
+    {
+      "at_seconds": 8.002048,
+      "type": "speech_started",
+      "item": 1
+    },
+    {
+      "at_seconds": 10.175531,
+      "type": "speech_audio",
+      "item": 1,
+      "data": 365968,
+      "format": "wav",
+      "sample_rate": 32000
+    },
+    {
+      "at_seconds": 10.176931,
+      "type": "speech_completed",
+      "item": 1,
+      "audio_events": 1,
+      "input_tokens": 44,
+      "output_tokens": 69,
+      "prompt_ms": 87.604124,
+      "decode_ms": 1285.639291,
+      "time_to_first_token_ms": 89.131288
+    }
+  ]
+}

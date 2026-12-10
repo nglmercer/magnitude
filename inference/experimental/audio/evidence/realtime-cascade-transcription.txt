@@ -1,0 +1,13 @@
+Independent audio transcription checks used for the realtime cascade evidence:
+
+simple-cascade.wav:
+The capital of France is Paris.
+
+realtime-cascade.wav:
+On July 29, 1969, the United States entered World War II.
+
+realtime-paced-cascade.wav:
+sha256 identical to realtime-cascade.wav (ad4faa4225f4028e967fcfe896875ff90f433599d2c375d7314c47936353e34b); same transcription.
+
+simple-question-input.wav:
+What is the capital of France?

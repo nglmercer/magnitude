@@ -1,4 +1,5 @@
 {
+  "runtime": "magnitude-engine release profile, CPU, warm persistent servers",
   "input": "/home/ubuntu/repos/magnitude/inference/experimental/audio/evidence/question-input.wav",
   "input_audio": {
     "sample_rate": 16000,
@@ -15,7 +16,7 @@
   "transcript": "What happened on July twenty? First, nineteen sixty-nine.",
   "answer": {
     "text": "On July 29, 1969, the United States entered World War II.",
-    "wall_seconds": 2.8808199009999953,
+    "wall_seconds": 1.7752544510003645,
     "usage": {
       "prompt_tokens": 39,
       "completion_tokens": 25,
@@ -30,133 +31,133 @@
   "speech_output": "/home/ubuntu/repos/magnitude/inference/experimental/audio/evidence/realtime-cascade.wav",
   "speech_wav_bytes": 274476,
   "speech_seconds": 4.288,
-  "asr_seconds": 25.53128864199971,
-  "tts_seconds": 13.767107948999183,
-  "total_seconds": 42.17973063199861,
+  "asr_seconds": 2.475764192000497,
+  "tts_seconds": 1.7354887060009787,
+  "total_seconds": 5.986953711000751,
   "events": [
     {
-      "at_seconds": 0.020759,
+      "at_seconds": 0.018558,
       "type": "session_started",
       "protocol": "magnitude.experimental.audio_realtime.v1",
       "max_active_work": 4
     },
     {
-      "at_seconds": 0.022354,
+      "at_seconds": 0.020273,
       "type": "transcription_started",
       "chunk": 1
     },
     {
-      "at_seconds": 0.062616,
+      "at_seconds": 0.020545,
       "type": "transcription_started",
       "chunk": 2
     },
     {
-      "at_seconds": 24.70215,
+      "at_seconds": 1.92675,
       "type": "transcription_delta",
       "chunk": 1,
       "text": "What"
     },
     {
-      "at_seconds": 24.808802,
+      "at_seconds": 1.986499,
       "type": "transcription_delta",
       "chunk": 1,
       "text": " happened"
     },
     {
-      "at_seconds": 24.808831,
+      "at_seconds": 1.98653,
       "type": "transcription_delta",
       "chunk": 2,
       "text": "First"
     },
     {
-      "at_seconds": 24.945576,
-      "type": "transcription_delta",
-      "chunk": 2,
-      "text": ","
-    },
-    {
-      "at_seconds": 24.945605,
+      "at_seconds": 2.045908,
       "type": "transcription_delta",
       "chunk": 1,
       "text": " on"
     },
     {
-      "at_seconds": 25.059445,
+      "at_seconds": 2.045954,
       "type": "transcription_delta",
       "chunk": 2,
-      "text": " nineteen"
+      "text": ","
     },
     {
-      "at_seconds": 25.059474,
+      "at_seconds": 2.160531,
       "type": "transcription_delta",
       "chunk": 1,
       "text": " July"
     },
     {
-      "at_seconds": 25.180488,
+      "at_seconds": 2.160569,
+      "type": "transcription_delta",
+      "chunk": 2,
+      "text": " nineteen"
+    },
+    {
+      "at_seconds": 2.238681,
       "type": "transcription_delta",
       "chunk": 1,
       "text": " twenty"
     },
     {
-      "at_seconds": 25.180516,
+      "at_seconds": 2.238718,
       "type": "transcription_delta",
       "chunk": 2,
       "text": " sixty"
     },
     {
-      "at_seconds": 25.318875,
+      "at_seconds": 2.334653,
       "type": "transcription_delta",
       "chunk": 1,
       "text": "?"
     },
     {
-      "at_seconds": 25.318905,
+      "at_seconds": 2.334693,
       "type": "transcription_delta",
       "chunk": 2,
       "text": "-nine"
     },
     {
-      "at_seconds": 25.432772,
+      "at_seconds": 2.420065,
       "type": "transcription_delta",
       "chunk": 2,
       "text": "."
     },
     {
-      "at_seconds": 25.432933,
+      "at_seconds": 2.420109,
       "type": "transcription_completed",
       "chunk": 1,
       "text": "What happened on July twenty?",
       "input_tokens": 32,
       "output_tokens": 10,
-      "prompt_ms": 398.529147,
-      "decode_ms": 1421.838641,
-      "time_to_first_token_ms": 23987.50059
+      "prompt_ms": 255.946938,
+      "decode_ms": 940.680348,
+      "time_to_first_token_ms": 1458.815356
     },
     {
-      "at_seconds": 25.531093,
+      "at_seconds": 2.475176,
       "type": "transcription_completed",
       "chunk": 2,
       "text": "First, nineteen sixty-nine.",
       "input_tokens": 31,
       "output_tokens": 10,
-      "prompt_ms": 369.645253,
-      "decode_ms": 1046.999668,
-      "time_to_first_token_ms": 24458.674894
+      "prompt_ms": 228.90542,
+      "decode_ms": 686.587881,
+      "time_to_first_token_ms": 1767.3862439999998
     },
     {
-      "at_seconds": 28.415364,
+      "at_seconds": 4.253126,
       "type": "session_started",
       "protocol": "magnitude.experimental.audio_realtime.v1",
       "max_active_work": 4
     },
     {
-      "at_seconds": 28.415948,
+      "at_seconds": 4.253263,
       "type": "speech_started",
       "item": 1
     },
     {
-      "at_seconds": 42.177164,
+      "at_seconds": 5.984186,
       "type": "speech_audio",
       "item": 1,
       "data": 365968,
@@ -164,15 +165,15 @@
       "sample_rate": 32000
     },
     {
-      "at_seconds": 42.178586,
+      "at_seconds": 5.985462,
       "type": "speech_completed",
       "item": 1,
       "audio_events": 1,
       "input_tokens": 44,
       "output_tokens": 69,
-      "prompt_ms": 152.554255,
-      "decode_ms": 2260.834224,
-      "time_to_first_token_ms": 159.633162
+      "prompt_ms": 82.787313,
+      "decode_ms": 1048.596766,
+      "time_to_first_token_ms": 84.100571
     }
   ]
 }

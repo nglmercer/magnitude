@@ -317,7 +317,7 @@ codec-token TTS model. Soprano still emits the complete utterance in one
 `speech_audio` event because its Vocos decoder is whole-utterance.
 
 `realtime_websocket_bench.py` exercised the native cascade across three
-sub-1B/edge-sized local models: Qwen3-ASR-0.6B for input, Qwen3-0.6B for the
+sub-1B local models: Qwen3-ASR-0.6B for input, Qwen3-0.6B for the
 text answer and Soprano-1.1-80M for output. The first chunked run split
 `question-input.wav` (3.328 s) into two 1.7 s WAV chunks. Both chunks were
 admitted within 62 ms and their token deltas interleaved after host encoding;
@@ -326,24 +326,66 @@ the boundary degraded the transcript into `What happened on July twenty?` and
 fallback limitation. Qwen3-0.6B then produced the incorrect answer `On July
 29, 1969, the United States entered World War II.`; Soprano synthesized 4.288
 s of intelligible speech and independent audio transcription matched that
-answer exactly. This validates the audio pipeline and exposes the semantic
-weakness of the small text model rather than hiding it.
+answer exactly (`evidence/realtime-cascade-transcription.txt`). This validates
+the audio pipeline and exposes the semantic weakness of the small text model
+rather than hiding it.
 
-Initial debug-server timings from `evidence/realtime-cascade-report.json`:
+Release-profile timings are in `evidence/realtime-release-benchmark.json`;
+the detailed event sequence is `evidence/realtime-cascade-report.json`. Three
+warm persistent-server CPU runs of the two-chunk cascade produced these ranges:
 
-| Stage | Result |
-| --- | ---: |
-| ASR chunks completed | 25.531 s wall for two concurrent 1.7 s chunks |
-| First transcript token after admission | about 24.7 s (host encoder dominates debug build) |
-| Text answer | 2.881 s, 25 output tokens |
-| TTS complete-audio event | 13.767 s wall, 4.288 s output |
-| End-to-end batch cascade | 42.180 s |
+| Stage | Median | Range | Interpretation |
+| --- | ---: | ---: | --- |
+| Concurrent chunked ASR | 2.491 s | 2.476-2.517 s | 0.75x input-time RTF for 3.328 s input, but batch-uploaded chunks |
+| Text answer | 1.775 s | 1.717-1.996 s | 25 output tokens |
+| Soprano complete-audio event | 1.735 s | 1.560-1.796 s | 4.288 s output, about 2.5x realtime |
+| End-to-end batch cascade | 5.987 s | 5.768-6.309 s | ordered ASR -> LLM -> TTS stages |
 
-These are transport-and-integration evidence in the unoptimized debug server,
-not production latency claims. They establish ordered concurrent events,
-real WAV input, real WAV output and exact audio intelligibility; they do not
-establish true incremental realtime. Release-shaped end-to-end measurements
-and incremental encoder state remain open.
+Both ASR chunks were admitted within 62 ms and their token deltas interleaved.
+The first transcript token arrived about 1.93-1.97 s after admission in these
+runs; per-chunk server TTFT was 1.46-1.81 s because host encoding must finish
+before decoder prefill. These are local release-profile measurements, not
+production `mrig` results. This is real websocket concurrency and
+release-shaped native latency, not true incremental streaming: input chunks
+are still complete independent WAV segments and Soprano audio is still emitted as one complete
+utterance.
+
+A realtime-paced variant (`--pace-input`) sends every chunk only after its
+own audio duration elapses. In that shape the first 1.7 s chunk arrived at
+1.730 s and the second at 3.369 s. The first transcript token arrived at
+3.439 s (1.708 s after the first chunk and 0.071 s after the input ended),
+but the second chunk competed with the first for CPU and final ASR completed
+at 6.042 s, 2.674 s after input end. The complete answer audio arrived at
+10.178 s total, about 6.81 s after input end. The event evidence is
+`evidence/realtime-paced-cascade-report.json` and the intelligible output is
+`evidence/realtime-paced-cascade.wav`. This is the important negative realtime
+result: release-profile throughput is useful, but complete-chunk ASR plus
+whole-utterance TTS is not yet an interactive realtime architecture.
+
+A semantically positive all-sub-1B cascade also completed:
+`evidence/simple-question-input.wav` is itself native Soprano speech asking
+`What is the capital of France?`; Qwen3-ASR transcribed it exactly, Qwen3-0.6B
+answered `The capital of France is Paris.`, Soprano synthesized the answer,
+and independent transcription of `evidence/simple-cascade.wav` matched exactly
+(`evidence/realtime-cascade-transcription.txt`).
+The detailed event sequence is `evidence/simple-cascade-report.json`; three
+release-profile runs are aggregated in the same benchmark JSON:
+
+| Stage | Median | Range |
+| --- | ---: | ---: |
+| Whole-input ASR, 1.792 s speech | 2.121 s | 2.011-2.455 s |
+| Text answer | 1.038 s | 1.037-1.137 s |
+| Soprano complete-audio event | 0.781 s | 0.768-0.808 s for 1.856 s output |
+| End-to-end batch cascade | 3.926 s | 3.830-4.400 s |
+
+This proves the complete native speech-in/text/speech-out path with correct
+simple semantics using only sub-1B ASR, text and TTS models. It also shows the
+remaining interaction gap: ASR of the whole 1.792 s input is slightly slower
+than realtime in this cascade. The chunked 3.328 s input completes in less
+than input duration only as a batch-upload comparison because both chunks are
+already available and overlap host encoding; that is not a realtime-paced
+streaming result. Neither mode yet performs causal incremental encoding,
+endpointing or frame-incremental TTS.
 
 
 ## Artifact inventory
@@ -354,6 +396,7 @@ these local GGUF file sizes:
 | Model | Decoder GGUF | mmproj GGUF | Result |
 | --- | ---: | ---: | --- |
 | Qwen3-ASR-0.6B Q8 | 767.5 MiB | 204.5 MiB | Works; good transcription |
+| Qwen3-0.6B text Q4_0 | 410.0 MiB | none | Works; correct simple answers, unreliable on the harder date question |
 | tiny-voca 4.5M F32 | 11.6 MiB | 13.0 MiB | Works; fastest persistent-server TTS measured |
 | Soprano 1.1 80M Q8/F16 | 81.0 MiB | 58.0 MiB | Works; faster than realtime |
 | Pocket TTS English | 152.0 MiB | 57.1 MiB | Works with speaker reference; faster than realtime |
@@ -539,17 +582,19 @@ viable sub-1B CPU TTS candidates measured here.
 ## Architectural conclusions for Magnitude
 
 1. **The premise is viable for audio mechanics.** Real sub-1B GGUF ASR and TTS
-   artifacts can form a faster-than-realtime speech-in/speech-out pipeline on
-   ordinary CPU when kept loaded. Semantic correctness is a separate problem
-   dominated by the language model; the tested sub-1B text LLM was not reliable.
+   artifacts can form a working speech-in/speech-out pipeline on ordinary CPU
+   when kept loaded, and the native simple-question cascade was semantically
+   correct. Semantic reliability is still a separate problem dominated by the
+   language model: Qwen3-0.6B hallucinated the harder date question even though
+   it answered the capital question correctly.
 2. **The bottleneck is architecture integration, not host mel cost.** Rust
    log-mel preparation is only about 1.5% of realtime for the test input.
 3. **ASR now has executable experimental evidence.** The qwen3a host CPU
    encoder, projector execution, media span routing and decoder conditioning
    are implemented enough to transcribe real WAV input correctly end-to-end.
-   What remains missing is production-native Seismic executor integration,
-   release-mode end-to-end latency measurement and true incremental streaming
-   state.
+   What remains missing is production-native Seismic executor integration and
+   true incremental streaming state; release-profile websocket latency is now
+   measured, but the host encoder remains experimental.
 4. **TTS cannot be treated as ordinary text generation.** The native Soprano
    experiment now proves the required shape: codec-frame generation must publish
    hidden rows, an engine/client vocoder must own PCM synthesis, and API/web
@@ -577,6 +622,30 @@ viable sub-1B CPU TTS candidates measured here.
    Qwen3-1.7B reasoning-on + tiny-voca/Soprano stack was faster end-to-end but
    batch-oriented and larger on disk. LFM2.5-Audio should wait for upstream
    runner support; LFM3-Omni should be used only when vision/omni input matters.
+
+
+### Native realtime reproduction
+
+With the three GGUF model sets present locally, the measured topology is three
+warm CPU servers plus the cascade client:
+
+```sh
+cargo build --release -p magnitude-engine-cli
+./target/release/magnitude-engine --model /tmp/qwen3asr-models/Qwen3-ASR-Q8_0.gguf \
+  --projector /tmp/qwen3asr-models/mmproj-Q8_0.gguf --device cpu \
+  --port 8098 --served-model qwen3asr --context-tokens 2048
+./target/release/magnitude-engine --model /tmp/qwen3text-models/Qwen3-0.6B-Q4_0.gguf \
+  --device cpu --port 8097 --served-model qwen3text --context-tokens 2048
+./target/release/magnitude-engine --model /tmp/soprano-models/Soprano-1.1-80M-Q8_0.gguf \
+  --projector /tmp/soprano-models/mmproj-Soprano-1.1-80M-F16.gguf --device cpu \
+  --port 8099 --served-model soprano --method plain --context-tokens 1024
+python3 realtime_websocket_bench.py \
+  --runtime-label 'magnitude-engine release profile, CPU, warm persistent servers' \
+  --chunk-ms 1700
+python3 realtime_websocket_bench.py --chunk-ms 1700 --pace-input \
+  --output evidence/realtime-paced-cascade.wav \
+  --report evidence/realtime-paced-cascade-report.json
+```
 
 ## Reproduction entry points
 

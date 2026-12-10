@@ -43,6 +43,13 @@ def wav_chunks(path: Path, chunk_ms: int) -> tuple[list[bytes], dict]:
     }
 
 
+def wav_bytes_seconds(data: bytes) -> float:
+    if not data:
+        return 0.0
+    with wave.open(io.BytesIO(data), "rb") as wav:
+        return wav.getnframes() / wav.getframerate()
+
+
 def clean_event(event: dict, started: float) -> dict:
     now = time.perf_counter() - started
     result = {"at_seconds": round(now, 6)}
@@ -75,17 +82,27 @@ def chat_answer(url: str, question: str) -> dict:
     }
 
 
-async def transcribe(url: str, chunks: list[bytes], events: list[dict], started: float) -> list[str]:
+async def transcribe(
+    url: str,
+    chunks: list[bytes],
+    events: list[dict],
+    started: float,
+    pace_input: bool,
+) -> tuple[list[str], list[float]]:
     transcripts: dict[int, str] = {}
+    sent_at: list[float] = []
     errors = []
     async with websockets.connect(url, max_size=40 * 1024 * 1024) as socket:
         async def send_all() -> None:
             for chunk in chunks:
+                if pace_input:
+                    await asyncio.sleep(wav_bytes_seconds(chunk))
                 await socket.send(json.dumps({
                     "type": "audio_chunk",
                     "format": "wav",
                     "data": base64.b64encode(chunk).decode(),
                 }))
+                sent_at.append(time.perf_counter() - started)
 
         sender = asyncio.create_task(send_all())
         terminal = 0
@@ -102,7 +119,7 @@ async def transcribe(url: str, chunks: list[bytes], events: list[dict], started:
         await sender
     if errors:
         raise RuntimeError(f"ASR chunk errors: {errors}")
-    return [transcripts[index] for index in sorted(transcripts)]
+    return [transcripts[index] for index in sorted(transcripts)], sent_at
 
 
 async def speak(url: str, text: str, events: list[dict], started: float) -> bytes:
@@ -126,7 +143,7 @@ async def run(args: argparse.Namespace) -> dict:
     chunks, input_info = wav_chunks(args.input, args.chunk_ms)
     events = []
     asr_started = time.perf_counter()
-    pieces = await transcribe(args.asr_url, chunks, events, started)
+    pieces, chunks_sent_at = await transcribe(args.asr_url, chunks, events, started, args.pace_input)
     asr_done = time.perf_counter()
     transcript = " ".join(piece.strip() for piece in pieces if piece.strip())
     answer = None
@@ -141,16 +158,19 @@ async def run(args: argparse.Namespace) -> dict:
         args.output.write_bytes(wav)
     done = time.perf_counter()
     return {
+        "runtime": args.runtime_label,
         "input": str(args.input),
         "input_audio": input_info,
         "chunk_ms": args.chunk_ms,
+        "pace_input": args.pace_input,
+        "chunks_sent_at_seconds": chunks_sent_at,
         "transcript_chunks": pieces,
         "transcript": transcript,
         "answer": answer,
         "spoken_text": spoken_text,
         "speech_output": str(args.output) if wav else None,
         "speech_wav_bytes": len(wav),
-        "speech_seconds": max(0, len(wav) - 44) // 2 / 32000 if wav else 0,
+        "speech_seconds": wav_bytes_seconds(wav),
         "asr_seconds": asr_done - asr_started,
         "tts_seconds": done - speech_started if wav else 0,
         "total_seconds": done - started,
@@ -167,6 +187,8 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path(__file__).parent / "evidence/realtime-cascade.wav")
     parser.add_argument("--report", type=Path, default=Path(__file__).parent / "evidence/realtime-cascade-report.json")
     parser.add_argument("--chunk-ms", type=int, default=1600)
+    parser.add_argument("--runtime-label", default="magnitude-engine local server, build unspecified")
+    parser.add_argument("--pace-input", action="store_true", help="send each chunk only after its own audio duration has elapsed")
     args = parser.parse_args()
     result = asyncio.run(run(args))
     args.report.write_text(json.dumps(result, indent=2))

@@ -306,6 +306,45 @@ element. Focused validation after regeneration passed:
 magnitude-service-api -p magnitude-service-contracts`, and the TypeScript
 typechecks for `packages/icn-protocol`, `packages/acn` and `web`.
 
+## Native realtime WebSocket cascade evidence
+
+`/v1/audio/realtime` is now an experimental WebSocket transport in the
+engine server. The protocol is deliberately narrow: every `audio_chunk` is a
+complete base64 WAV chunk, chunks are independent utterance segments rather
+than continuous incremental encoder state, at most four work items run at
+once, token deltas stream back per chunk, and `speak` submits text to a
+codec-token TTS model. Soprano still emits the complete utterance in one
+`speech_audio` event because its Vocos decoder is whole-utterance.
+
+`realtime_websocket_bench.py` exercised the native cascade across three
+sub-1B/edge-sized local models: Qwen3-ASR-0.6B for input, Qwen3-0.6B for the
+text answer and Soprano-1.1-80M for output. The first chunked run split
+`question-input.wav` (3.328 s) into two 1.7 s WAV chunks. Both chunks were
+admitted within 62 ms and their token deltas interleaved after host encoding;
+the boundary degraded the transcript into `What happened on July twenty?` and
+`First, nineteen sixty-nine.`, matching the already documented chunked-ASR
+fallback limitation. Qwen3-0.6B then produced the incorrect answer `On July
+29, 1969, the United States entered World War II.`; Soprano synthesized 4.288
+s of intelligible speech and independent audio transcription matched that
+answer exactly. This validates the audio pipeline and exposes the semantic
+weakness of the small text model rather than hiding it.
+
+Initial debug-server timings from `evidence/realtime-cascade-report.json`:
+
+| Stage | Result |
+| --- | ---: |
+| ASR chunks completed | 25.531 s wall for two concurrent 1.7 s chunks |
+| First transcript token after admission | about 24.7 s (host encoder dominates debug build) |
+| Text answer | 2.881 s, 25 output tokens |
+| TTS complete-audio event | 13.767 s wall, 4.288 s output |
+| End-to-end batch cascade | 42.180 s |
+
+These are transport-and-integration evidence in the unoptimized debug server,
+not production latency claims. They establish ordered concurrent events,
+real WAV input, real WAV output and exact audio intelligibility; they do not
+establish true incremental realtime. Release-shaped end-to-end measurements
+and incremental encoder state remain open.
+
 
 ## Artifact inventory
 
@@ -511,15 +550,20 @@ viable sub-1B CPU TTS candidates measured here.
    What remains missing is production-native Seismic executor integration,
    release-mode end-to-end latency measurement and true incremental streaming
    state.
-4. **TTS cannot be treated as ordinary text generation.** tiny-voca and Soprano
-   are small enough, but their generation processes and vocoders live outside
-   the current text decoder output model. A real implementation needs explicit
-   output modalities and codec/audio artifact ownership.
-5. **True realtime is proven externally but not implemented natively.** LFM3-Audio
-   demonstrates causal streaming ASR and speech output through llama.cpp, with
-   first output audio about 0.7 s after the spoken input ends. Magnitude still
-   lacks the native incremental encoder state, codec-token output path and
-   websocket/client API needed to reproduce it.
+4. **TTS cannot be treated as ordinary text generation.** The native Soprano
+   experiment now proves the required shape: codec-frame generation must publish
+   hidden rows, an engine/client vocoder must own PCM synthesis, and API/web
+   schemas must carry audio explicitly. The current host Vocos implementation is
+   still experimental and whole-utterance, but the ownership contract is now
+   executable rather than hypothetical.
+5. **Realtime transport is now native, but true incremental realtime is not.**
+   Magnitude has `/v1/audio/realtime` websocket chunk transcription, token
+   deltas, concurrent work and complete-utterance speech events. LFM3-Audio
+   still demonstrates the missing target architecture externally: causal
+   streaming ASR and speech output through llama.cpp, with first output audio
+   about 0.7 s after the spoken input ends. Magnitude still lacks incremental
+   encoder state, endpointing/cancellation semantics and frame-incremental
+   codec/vocoder output.
 6. **Model selection is a latency/quality trade-off.** Qwen3-TTS is nominally
    sub-1B but impractical here; tiny-voca/Soprano/Pocket are much smaller and
    faster. LFM3-Audio is larger than the original sub-1B target but is the only
@@ -545,6 +589,8 @@ viable sub-1B CPU TTS candidates measured here.
 - `realtime_lfm3_bench.py` measures true websocket streaming ASR and speech-in/speech-out conversation with LFM3-Audio/Omni.
 - `lfm25_server_bench.py` measures the custom LFM2.5 liquid-audio server.
 - `cascade_voice_bench.py` measures semantic ASR -> LLM -> TTS voice-chat cascades.
+- `realtime_websocket_bench.py` measures the native experimental websocket
+  chunked-ASR -> text-LLM -> Soprano cascade and records ordered event timings.
 - `engine/families/llama/examples/qwen3vl_inspect.rs` validates experimental
   Magnitude recognition of the Qwen3-ASR decoder backbone and strict audio
   binding when given the mmproj header.

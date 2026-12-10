@@ -478,6 +478,9 @@ impl ReasoningCapabilities {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ModelCapabilities {
     pub vision: bool,
+    pub audio: bool,
+    /// Whether the package's codec-token output synthesizes audio.
+    pub audio_output: bool,
     pub tools: bool,
     pub structured_output: bool,
     pub reasoning: ReasoningCapabilities,
@@ -2421,7 +2424,7 @@ fn prepare_model_assessment_with(
         HeaderInput::Files if package.method != ModelMethod::Plain => package.draft.as_deref(),
         _ => None,
     };
-    let (vision, projector, context_limit, fingerprint, chat, drafter, execution) =
+    let (vision, audio, audio_output, projector, context_limit, fingerprint, chat, drafter, execution) =
         if let Some(draft_path) = draft_prefetch_path {
             // Overlap draft header inspection (`PackageHeaders::inspect_component`)
             // with target header admission, chat inspection, fingerprinting, and
@@ -2511,6 +2514,8 @@ fn prepare_model_assessment_with(
                 PrefetchedTargetBranch::Admitted(target) => *target,
             };
             let vision = definition.vision.is_some();
+            let audio = definition.audio.is_some();
+            let audio_output = definition.family.0.as_str() == "qwen3" && definition.decoder.vocabulary == 8192;
             let _ = u32::try_from(definition.decoder.context_limit)
                 .map_err(|_| ModelAssessmentError::ContextLimit(definition.decoder.context_limit))?;
             let mut drafter = stage_timer::time_stage(
@@ -2583,7 +2588,7 @@ fn prepare_model_assessment_with(
                     });
                 }
             };
-            (vision, projector, context_limit, fingerprint, chat, drafter, execution)
+            (vision, audio, audio_output, projector, context_limit, fingerprint, chat, drafter, execution)
         } else {
             let target = match admit_target_headers_timed(package, source, layout)? {
                 TargetHeadersAdmission::Unsupported {
@@ -2598,6 +2603,8 @@ fn prepare_model_assessment_with(
                 TargetHeadersAdmission::Admitted(target) => target,
             };
             let vision = target.definition.vision.is_some();
+            let audio = target.definition.audio.is_some();
+            let audio_output = target.definition.family.0.as_str() == "qwen3" && target.definition.decoder.vocabulary == 8192;
             let projector = target.projector;
             let bundle = target.bundle;
             let mut pkg_headers = target.headers;
@@ -2654,12 +2661,14 @@ fn prepare_model_assessment_with(
                     });
                 }
             };
-            (vision, projector, context_limit, fingerprint, chat, drafter, execution)
+            (vision, audio, audio_output, projector, context_limit, fingerprint, chat, drafter, execution)
         };
     Ok(PreparedModelAssessment::Planned {
         facts: Box::new(ModelFacts {
             capabilities: ModelCapabilities {
                 vision,
+                audio,
+                audio_output,
                 tools: chat.tools,
                 structured_output: chat.structured_output,
                 reasoning: ReasoningCapabilities {

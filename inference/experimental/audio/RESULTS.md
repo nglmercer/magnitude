@@ -8,8 +8,10 @@ measurements separate three things explicitly:
 - **Reference execution**: the same GGUF artifacts run through upstream
   llama.cpp to establish whether the model artifacts and pipeline are viable.
 - **Not implemented yet**: native audio encoder/projector execution, audio input
-  spans in the engine, codec-token output ownership, server/client/web API
-  surfaces and true incremental realtime ASR.
+  spans in the numerical engine input, codec-token output ownership, TypeScript
+  client/web surfaces and true incremental realtime ASR. The server chat schema
+  now parses OpenAI-style `input_audio` parts, but no model definition can
+  consume audio yet, so audio requests still fail explicitly before execution.
 
 The reference runtime is llama.cpp because Magnitude did not have any audio
 execution path before this branch. These results prove the artifacts and end-to-end pipeline can work on CPU; they do not claim those llama.cpp measurements
@@ -23,13 +25,46 @@ are Magnitude inference results.
 | Qwen3-ASR log-mel host preprocessing | Implemented in dependency-free Rust and Python references | `evidence/qwen3a-mel-rust-benchmark.json`, `evidence/qwen3a-mel-python-benchmark.json` |
 | GGUF audio tensor inventory | Implemented | `inspect_audio_gguf.py` and `evidence/*inventory.json` |
 | Speech-in/speech-out reference harness | Implemented for CLI processes and persistent servers | `bench_audio.py`, `server_loop_bench.py`, `chunked_asr_bench.py` |
+| Qwen3a WAV/log-mel artifact preprocessing | Integrated in `magnitude-artifacts` as bounded immutable `PreparedMedia` tensors (`audio_features`, `audio_window_lengths`, `audio_clip_windows`) | `cargo test -p magnitude-artifacts audio:: --lib`: 6 passed |
+| Audio chat/API input surface | `AudioInput` parts render through chat input, OpenAI-style `input_audio` WAV parts decode in serving, and host preparation rejects them explicitly until an audio definition exists | `cargo check -p magnitude-artifacts -p magnitude-chat -p magnitude-engine -p magnitude-serving` |
 
 The Rust preprocessor produced the same normalized feature statistics as the
 Python reference on the 5 s test clip: minimum about -0.523785, maximum about
-1.476215, mean about 0.153613. The dependency-free Rust version processed 5 s
+1.476215, mean about 0.153613. The integrated `magnitude-artifacts`
+preprocessor also matched the standalone Rust reference exactly at nine
+decimal places on `evidence/question-input.wav`: shape `[128, 332]`, minimum
+-0.682675362, maximum 1.317324638, mean -0.024212586. The dependency-free
+Rust version processed 5 s
 of 16 kHz mono audio into 500 frames of 128 mel bins in 0.0751 s on this 8-core
 CPU, RTF 0.0150. This is fast enough that host mel preparation is not the
 pipeline bottleneck.
+
+
+## Native input-surface increment
+
+The first production-shaped slice of the ChatGPT plan is now present, but it is
+intentionally inactive until a family declares an audio component:
+
+- `magnitude-artifacts` owns qwen3a-compatible host preprocessing: RIFF/WAVE
+  PCM16 decode (mono or stereo downmix), deterministic linear resampling to
+  16 kHz, reflection-padded 400-point FFT with hop 160, 128 Slaney mel bins,
+  log10, dynamic-range clamping at `max - 8`, `(value + 4) / 4` scaling, and
+  consecutive 800-frame inference
+  windows. Output is immutable bounded `PreparedMedia` with content-addressed
+  processor identity.
+- Chat input carries `AudioInput` beside `ImageInput`; unsupported audio is
+  rejected when the model has no audio placeholder. Serving accepts
+  OpenAI-style `{type:"input_audio", input_audio:{data,format:"wav"}}` parts
+  with a 16 MiB decoded-input ceiling. Compressed formats are rejected
+  explicitly.
+- Host preparation has an audio processor slot and media ordering. Because no
+  `ModelDefinition` audio component exists yet, that slot remains empty and
+  audio cannot be silently reinterpreted as text or image input.
+
+The next implementation cut is the structural one this increment exposes:
+`ModelDefinition.audio`, qwen3a projector binding (`clip.audio.*`), a
+`<|audio_start|><|audio_pad|><|audio_end|>` family input adapter, and then the
+conv2d/transformer/projector encoder execution itself.
 
 ## Artifact inventory
 

@@ -9,13 +9,13 @@ use crate::error::{ArtifactError, RequestError, ResolveError, UnsupportedModel, 
 use crate::families;
 use crate::options::InputModalities;
 use magnitude_artifacts::{
-    ImageProcessor, InputLayout, Package, PackageIdentity, TokenId, TokenizerPayload,
+    AudioProcessor, ImageProcessor, InputLayout, Package, PackageIdentity, TokenId, TokenizerPayload,
     gguf::{Directory, Value},
 };
 use magnitude_chat::{
     ByteBpeTokenizer, SpecialTokens, TemplateBundle, TemplateInspection,
     artifacts::{gguf_byte_bpe, gguf_templates},
-    request::ImageInput,
+    request::{AudioInput, ImageInput},
 };
 use magnitude_executor::{image_cell_limit, MAX_IMAGE_CELLS};
 use magnitude_family_contracts::{
@@ -47,6 +47,7 @@ pub struct HostArtifacts {
     /// The templates' header-only chat facts, established once.
     inspection: TemplateInspection,
     media: Option<ImageProcessor>,
+    audio: Option<AudioProcessor>,
     input_adapter: Arc<dyn ModelInputAdapter + Send + Sync>,
 }
 
@@ -323,6 +324,11 @@ impl HostArtifacts {
             .inspect_cached()
             .map_err(|detail| ResolveError::Unsupported(UnsupportedModel::chat_template(detail)))?;
         let media = media_processor(&definition).map_err(unsupported)?;
+        // Host preprocessing is implemented for the qwen3a contract. No model
+        // definition exposes an audio component yet, so this stays disabled
+        // until family binding declares one; audio input then fails explicitly
+        // rather than being silently treated as text or image input.
+        let audio = None;
         let input_adapter = family
             .input_adapter(&definition, &TokenizerMarkers(&tokenizer))
             .map_err(|error| ResolveError::Unsupported(error.into()))?
@@ -360,6 +366,7 @@ impl HostArtifacts {
             templates: Arc::new(templates),
             inspection,
             media,
+            audio,
             input_adapter,
         })
     }
@@ -453,6 +460,14 @@ impl HostArtifacts {
             .and_then(|_| self.family.media_placeholder(&self.definition))
     }
 
+    /// The text one audio clip renders as in the chat template, when the model
+    /// accepts audio. No registered family exposes one yet.
+    pub fn audio_placeholder(&self) -> Option<&'static str> {
+        self.audio
+            .as_ref()
+            .and_then(|_| self.family.audio_placeholder(&self.definition))
+    }
+
     /// The inputs the model accepts besides text.
     pub fn modalities(&self) -> InputModalities {
         InputModalities::of(self.family, &self.definition)
@@ -465,8 +480,9 @@ impl HostArtifacts {
         &self,
         tokens: Vec<TokenId>,
         images: &[ImageInput],
+        audios: &[AudioInput],
     ) -> Result<PreparedModelInput, RequestError> {
-        self.prepare_with(&self.definition, tokens, images)
+        self.prepare_with(&self.definition, tokens, images, audios)
     }
 
     /// The same preparation bounded by the artifact's declared capability,
@@ -475,8 +491,9 @@ impl HostArtifacts {
         &self,
         tokens: Vec<TokenId>,
         images: &[ImageInput],
+        audios: &[AudioInput],
     ) -> Result<PreparedModelInput, RequestError> {
-        self.prepare_with(&self.declared, tokens, images)
+        self.prepare_with(&self.declared, tokens, images, audios)
     }
 
     fn prepare_with(
@@ -484,12 +501,13 @@ impl HostArtifacts {
         definition: &ModelDefinition,
         tokens: Vec<TokenId>,
         images: &[ImageInput],
+        audios: &[AudioInput],
     ) -> Result<PreparedModelInput, RequestError> {
         let invalid = |reason: String| RequestError::InvalidRequest { reason };
         let layout = InputLayout::new(tokens.len(), Vec::new()).map_err(invalid)?;
         let token_plan =
             TokenPlan::new(tokens, layout).map_err(|error| invalid(error.to_string()))?;
-        let media = if images.is_empty() {
+        let mut media = if images.is_empty() {
             Vec::new()
         } else {
             let processor = self
@@ -502,6 +520,17 @@ impl HostArtifacts {
                 .collect::<Vec<_>>();
             vec![processor.prepare(&encoded).map_err(invalid)?]
         };
+        if !audios.is_empty() {
+            let processor = self
+                .audio
+                .as_ref()
+                .ok_or_else(|| invalid("the loaded model has no audio processor".into()))?;
+            let encoded = audios
+                .iter()
+                .map(|audio| audio.bytes.to_vec())
+                .collect::<Vec<_>>();
+            media.push(processor.prepare(&encoded).map_err(invalid)?);
+        }
         self.input_adapter
             .prepare(definition, token_plan, &media)
             .map_err(|error| invalid(error.to_string()))

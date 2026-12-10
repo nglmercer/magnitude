@@ -56,9 +56,9 @@ pub use schema::{
     ChatReasoningRequest, ChatToolCallRequest, ChatToolRequest, ChunkChoice, ChunkDelta,
     ChunkFunctionDelta, ChunkToolCall, CompletionFunctionCall, CompletionToolCall, CountResponse,
     FunctionDefinitionRequest, FunctionNameRequest, FunctionToolChoiceRequest, FunctionType,
-    GrammarTriggerResponse, ImageUrlRequest, JsonSchemaRequest, NamedFunctionCallRequest,
-    PromptTokensDetails, ReasoningEffortRequest, ResponseFormatRequest, StopRequest, StreamOptions,
-    Timings, ToolChoiceModeRequest, ToolChoiceRequest, Usage,
+    GrammarTriggerResponse, ImageUrlRequest, InputAudioRequest, JsonSchemaRequest,
+    NamedFunctionCallRequest, PromptTokensDetails, ReasoningEffortRequest, ResponseFormatRequest,
+    StopRequest, StreamOptions, Timings, ToolChoiceModeRequest, ToolChoiceRequest, Usage,
 };
 
 /// The Chat Completions wire types, in a module of their own for the lint
@@ -245,11 +245,21 @@ mod schema {
         Text { text: String },
         Refusal { refusal: String },
         ImageUrl { image_url: ImageUrlRequest },
+        InputAudio { input_audio: InputAudioRequest },
     }
 
     #[derive(Debug, Deserialize, ToSchema)]
     pub struct ImageUrlRequest {
         pub url: String,
+    }
+
+    #[derive(Debug, Deserialize, ToSchema)]
+    #[serde(deny_unknown_fields)]
+    pub struct InputAudioRequest {
+        /// Base64-encoded audio bytes.
+        pub data: String,
+        /// Audio container/encoding. Only `wav` is currently admitted.
+        pub format: String,
     }
 
     #[derive(Debug, Deserialize, ToSchema)]
@@ -1337,6 +1347,11 @@ fn text_content(content: ChatContentRequest, allow_refusal: bool) -> Result<Stri
                             "images are not valid in system, developer, or assistant message content",
                         ));
                     }
+                    ChatContentPartRequest::InputAudio { .. } => {
+                        return Err(ApiError::invalid(
+                            "audio is not valid in system, developer, or assistant message content",
+                        ));
+                    }
                 }
             }
             Ok(text)
@@ -1362,6 +1377,9 @@ fn user_content(content: ChatContentRequest) -> Result<Vec<UserPart>, ApiError> 
                     }
                     ChatContentPartRequest::ImageUrl { image_url } => {
                         values.push(UserPart::Image(decoded_image(image_url)?));
+                    }
+                    ChatContentPartRequest::InputAudio { input_audio } => {
+                        values.push(UserPart::Audio(decoded_audio(input_audio)?));
                     }
                     ChatContentPartRequest::Refusal { .. } => {
                         return Err(ApiError::invalid(
@@ -1397,6 +1415,9 @@ fn tool_result(content: Option<ChatContentRequest>) -> Result<Vec<ToolResultPart
                     ChatContentPartRequest::ImageUrl { image_url } => {
                         values.push(ToolResultPart::Image(decoded_image(image_url)?));
                     }
+                    ChatContentPartRequest::InputAudio { input_audio } => {
+                        values.push(ToolResultPart::Audio(decoded_audio(input_audio)?));
+                    }
                     ChatContentPartRequest::Refusal { .. } => {
                         return Err(ApiError::invalid(
                             "refusal parts are only valid in assistant messages",
@@ -1414,6 +1435,15 @@ fn decoded_image(
 ) -> Result<magnitude_chat::request::ImageInput, ApiError> {
     require_non_empty(&image_url.url, "image_url.url")?;
     media::image(&image_url.url).map_err(|error| ApiError::invalid(error.to_string()))
+}
+
+fn decoded_audio(
+    input_audio: InputAudioRequest,
+) -> Result<magnitude_chat::request::AudioInput, ApiError> {
+    require_non_empty(&input_audio.data, "input_audio.data")?;
+    require_non_empty(&input_audio.format, "input_audio.format")?;
+    media::audio(&input_audio.data, &input_audio.format)
+        .map_err(|error| ApiError::invalid(error.to_string()))
 }
 
 fn tools(requests: Vec<ChatToolRequest>) -> Result<(Vec<ToolDefinition>, BTreeSet<String>), ApiError> {
